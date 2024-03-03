@@ -94,7 +94,7 @@ ldappasswd -x -D cn=admin,dc=mycompany,dc=lan -W -S uid=kdc-service,dc=mycompany
 ldappasswd -x -D cn=admin,dc=mycompany,dc=lan -W -S uid=kadmin-service,dc=mycompany,dc=lan
 ```
 
-Infine settiamo i permessi. Dobbiamo consentire la lettura dell'attributo `krbPrincipalKey` all'agente `kdc-service`
+Infine settiamo i permessi. Dobbiamo consentire la lettura dell'attributo `krbPrincipalKey` all'agent `kdc-service`
 e la scrittura a `kadmin-service`. Inoltre dobbiamo consentire la lettura del kerberos container (vedremo più avanti cosa significa) a `kdc-service`, e la scrittura a `kadmin-service`.
 I numeri fra parentesi graffe sono l'id della regola e ne determinano l'ordine di valutazione, è pertanto importante che siano
 esattamente questi.
@@ -120,7 +120,7 @@ EOF
 
 ## Configurazione Kerberos
 
-Ora che il database LDAP è configurato ci rimane configurare Kerberos in modo che lo utilizzi come database backend.
+Ora che il database LDAP è configurato ci rimane da configurare Kerberos in modo che lo utilizzi come database backend.
 
 Installiamo il pacchetto krb5-admin-server
 ```
@@ -146,7 +146,7 @@ In `/etc/krb5.conf` scriviamo le informazioni principali del realm, che chiamere
     }
 ```
 
-In `/etc/krb5kdc/kdc.conf` settiamo tutte le configurazioni relative al KDC. Alcune opzioni sono di default, per quelli degni di nota fornirò una breve spiegazione.
+In `/etc/krb5kdc/kdc.conf` settiamo tutte le configurazioni relative al KDC. Alcune opzioni sono di default, per quelle degne di nota fornirò una breve spiegazione.
 
 In [realms] abbiamo le informazioni del default realm:
 1) database_module: necessaria per settare il database ldap come backend database
@@ -205,13 +205,13 @@ In [dbmodules] abbiamo altre opzioni relative al backend database
     kdc = FILE:/var/krb5/kdc.log
 ```
 
-Ora creiamo il file per l'opzione `ldap_service_password_file`
+Ora creiamo il file relativo all'opzione `ldap_service_password_file`:
 ```
 kdb5_ldap_util -D cn=admin,dc=mycompany,dc=lan stashsrvpw -f /etc/krb5kdc/service.keyfile uid=kdc-service,dc=mycompany,dc=lan
 kdb5_ldap_util -D cn=admin,dc=mycompany,dc=lan stashsrvpw -f /etc/krb5kdc/service.keyfile uid=kadmin-service,dc=mycompany,dc=lan
 ```
 
-Ora siamo pronti per creare il realm
+Ora siamo pronti per creare il realm:
 ```
 kdb5_ldap_util -D cn=admin,dc=mycompany,dc=lan create -r MYCOMPANY.LAN -s -H ldapi:///
 ```
