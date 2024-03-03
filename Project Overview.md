@@ -1,5 +1,4 @@
-# LasProject
-![alt text](https://github.com/nicolamarizza/LasProject/blob/documentation/schema.png)
+![alt text](schema.png)
 
 ## Obbiettivi del progetto e overview
 
