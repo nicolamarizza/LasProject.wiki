@@ -1,3 +1,7 @@
+# Installazione VM
+
+TODO: Qnap and installation
+
 # Network
 
 Modifichiamo `/etc/netplan/` in modo da usare le informazioni ottenute tramite dhcp:
