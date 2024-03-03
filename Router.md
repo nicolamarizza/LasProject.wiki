@@ -52,7 +52,7 @@ TODO: storage configuration continue
 ![alt text](screenshots/generic_vm_installation/13_featured_server_snaps.png)
 
 
-## Network
+# Network
 
 I servizi di rete che dovremo fornire saranno
 1) DHCP
@@ -65,7 +65,7 @@ apt update
 apt install net-tools isc-dhcp-server bind9 chrony
 ```
 
-### Configurazione delle NIC
+## Configurazione delle NIC
 
 Modifichiamo `/etc/netplan/00-installer-config.yaml` assegnando i nomi delle interfacce ai relativi indirizzi mac e le subnet alle relative NIC secondo lo [schema](schema.png)
 ```
@@ -109,7 +109,7 @@ Applichiamo le modifiche
 netplan apply
 ```
 
-### Configurazione DHCP
+## Configurazione DHCP
 
 Modifichiamo `/etc/dhcp/dhcpd.conf` in modo da offrire a tutte e tre le subnet i [servizi](##Network) sopra elencati
 specificando gli indirizzi statici per crm, kerberos server, home export server, e infine un esempio di una workstation del dipartimento vendite che ci tornerà utile dopo per effettuare dei test.
@@ -174,7 +174,7 @@ Applichiamo le modifiche
 systemctl restart isc-dhcp-server
 ```
 
-### Configurazione DNS
+## Configurazione DNS
 
 Anche se non strettamente necessario forniremo le informazioni delle zone tramite view. 
 Le view consentono di mostrare le informazioni delle zone in base alla natura del DNS client. Questo in pratica mi consente
@@ -350,7 +350,7 @@ Se tutto è a posto possiamo riavviare bind9
 systemctl restart bind9
 ```
 
-### Configurazione NTP
+## Configurazione NTP
 
 Di default le distribuzioni Ubuntu vengono shippate con timedatectl e timesyncd
 
@@ -377,4 +377,32 @@ pool 3.it.pool.ntp.org
 Una volta sostituiti i pool di default con questi possiamo riavviare chrony
 ```
 systemctl restart chrony
+```
+
+### Configurazione client NTP
+
+Per brevità includo qui le configurazioni comuni a tutti i client NTP.
+
+Installare il pacchetto chrony:
+```bash
+apt update
+apt install chrony
+```
+
+Modifichiamo `/etc/chront/chrony.conf` in modo che il client usi ntp.mycompany.lan
+come il suo unico server scambiando le direttive `pool` di default con 
+```
+server ntp.mycompany.lan
+```
+
+Infine applichiamo le modifiche:
+```
+systemctl restart chrony
+```
+Opzionalmente possiamo verificare lo status di sincronizzazione eseguendo `chronyc sources`.
+L'output dovrebbe restituire qualcosa di simile:
+```
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^* _gateway                      3   9   377   227    -71us[  -95us] +/-   13ms
 ```
