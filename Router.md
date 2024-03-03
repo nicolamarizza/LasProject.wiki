@@ -28,7 +28,7 @@ TODO: configure at least one interface
 ![alt text](screenshots/generic_vm_installation/06_mirror_address.png)
 
 ## Partizionamento
-Come menzionato nella sezione [Ambiente di sviluppo](https://github.com/nicolamarizza/LasProject/wiki/Ambiente-di-Sviluppo), Qnap non mi concede
+Come menzionato nella sezione [Ambiente di sviluppo](https://github.com/nicolamarizza/LasProject/wiki/Ambiente-di-Sviluppo), Qnap non mi consente
 di partizionare il disco virtuale della VM, comunque proporrò una possibile strategia.
 Siccome questa VM svolgerà unicamente la funzione di router non saranno necessari partizionamenti particolari, se non un minimo di accortezza per i
 file di log:
