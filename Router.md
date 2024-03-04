@@ -183,7 +183,7 @@ di esportare il nome "router.mycompany.lan" come:
 2) 192.168.2.1 ai client della subnet 192.168.2.0/24
 3) 192.168.3.1 ai client della subnet 192.168.3.0/24
 
-Per ciascuna di queste view creeremo il relativo file di zona:
+Per ciascuna di queste view creeremo il relativo file di zona (nb: non sono zone diverse, è sempre la stessa zona):
 1) servers.mycompany.lan per la subnet 192.168.1.0/24
 2) sales.mycompany.lan per la subnet 192.168.2.0/24
 3) customercare.mycompany.lan per la subnet 192.168.3.0/24
