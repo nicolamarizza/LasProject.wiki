@@ -9,8 +9,11 @@
 * [Home Export][home_export]
 * [Workstations][workstations]
 
-# Amministrazione
-* [Amministrazione][admin]
+# Admin utilities
+* [Amministrazione][admin_utilities]
+
+# Demo
+* [Admin demo][admin_demo]
 
 [home]: https://github.com/nicolamarizza/LasProject/wiki/Project-Overview
 [development_env]: https://github.com/nicolamarizza/LasProject/wiki/Ambiente-di-Sviluppo
@@ -19,4 +22,5 @@
 [crm]: https://github.com/nicolamarizza/LasProject/wiki/CRM-WebServer
 [home_export]: https://github.com/nicolamarizza/LasProject/wiki/Home-Export
 [workstations]: https://github.com/nicolamarizza/LasProject/wiki/Workstations
-[admin]: https://github.com/nicolamarizza/LasProject/wiki/Amministrazione
+[admin_utilities]: https://github.com/nicolamarizza/LasProject/wiki/Amministrazione
+[admin_demo]: https://github.com/nicolamarizza/LasProject/wiki/Admin-Demo

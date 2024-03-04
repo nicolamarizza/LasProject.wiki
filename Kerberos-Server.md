@@ -229,21 +229,6 @@ Ora siamo pronti per creare il realm:
 kdb5_ldap_util -D cn=admin,dc=mycompany,dc=lan create -r MYCOMPANY.LAN -s -H ldapi:///
 ```
 
-Durante la creazione del realm verrà anche creato il kerberos container `cn=krbContainer,dc=mycompany,dc=lan`.
-Per riflettere l'organizzazione aziendale all'interno del database creeremo due OrganizationalUnits, una per il dipartimento
-di vendite e una per il dipartimento di customercare
-```
-ldapadd -x -H ldapi:/// -D "cn=admin,dc=mycompany,dc=lan" -W <<EOF
-dn: ou=sales,cn=MYCOMPANY.LAN,cn=krbContainer,dc=mycompany,dc=lan
-objectClass: organizationalUnit
-ou: sales
-
-dn: ou=customercare,cn=MYCOMPANY.LAN,cn=krbContainer,dc=mycompany,dc=lan
-objectClass: organizationalUnit
-ou: customercare
-EOF
-```
-
 Per permettere le normali operazioni di amministrazione è necessario aggiungere i permessi dell'admin principal al file `/etc/krb5kdc/kadm5.acl`. In questo caso stiamo dando tutti i permessi ai principals aventi "admin" instance:
 ```
 */admin@MYCOMPANY.LAN *
