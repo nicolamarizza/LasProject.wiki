@@ -1,5 +1,5 @@
 # Intro
-* [Obbiettivi progetto][home]
+* [Project-Overview][home]
 * [Ambiente di sviluppo][development_env]
 
 # Configurazione VM
@@ -7,7 +7,7 @@
 * [Kerberos Server][kerberos]
 * [CRM WebServer][crm]
 
-[home]: https://github.com/nicolamarizza/LasProject/wiki/LasProject
+[home]: https://github.com/nicolamarizza/LasProject/wiki/Project-Overview
 [development_env]: https://github.com/nicolamarizza/LasProject/wiki/Ambiente-di-Sviluppo
 [router]: https://github.com/nicolamarizza/LasProject/wiki/Router
 [kerberos]: https://github.com/nicolamarizza/LasProject/wiki/Kerberos-Server
