@@ -100,6 +100,7 @@ read -p "principal department: " PRINC_DEP
 read -sp "principal password: " PRINC_PWD
 echo ""
 read -p "workstation number: " WS_NO
+echo ""
 
 BASE_DN="ou=$PRINC_DEP,cn=MYCOMPANY.LAN,cn=KrbContainer,dc=mycompany,dc=lan"
 PRINC_FULL_NAME="$PRINC_NAME/$PRINC_DEP@MYCOMPANY.LAN"
@@ -112,7 +113,6 @@ if ! kadmin.local -q "addprinc -pw \"$PRINC_PWD\" -x \"containerdn=$BASE_DN\" \"
     echo "there was a problem while creating the kerberos principal"
     exit 1
 fi
-echo "created kerberos principal"
 
 
 # check if LDAP group exists for that department
@@ -122,7 +122,7 @@ group_search=$(ldapsearch -H ldapi:/// -x -D $ADMIN_DN -w $LDAP_ADMIN_PWD -b $BA
 # create LDAP group for department if it doesn't exist yet
 # else just add the principal dn to that group
 if [ -z "$group_search" ]; then
-    echo "creating group for the first user"
+    echo "first LDAP group member, creating group"
 
 ldapadd -x -H ldapi:/// -D $ADMIN_DN -w $LDAP_ADMIN_PWD <<EOF
 dn: cn=$PRINC_DEP,ou=$PRINC_DEP,cn=MYCOMPANY.LAN,cn=krbContainer,dc=mycompany,dc=lan
@@ -131,7 +131,6 @@ cn: $PRINC_DEP
 member: $PRINC_DN
 EOF
 else
-    echo "adding user to group"
 
 ldapmodify -x -H ldapi:/// -D $ADMIN_DN -w $LDAP_ADMIN_PWD <<EOF
 dn: cn=$PRINC_DEP,ou=$PRINC_DEP,cn=MYCOMPANY.LAN,cn=krbContainer,dc=mycompany,dc=lan
@@ -139,6 +138,8 @@ changetype: modify
 add: member
 member: $PRINC_DN
 EOF
+    
+    echo "added user to LDAP group"
 fi
 
 
@@ -173,7 +174,7 @@ if [ -n $WS_IP ]; then
         exit 3
     fi
 
-    echo "user successfully created on remote host"
+    echo "created user $PRINC_NAME on remote host"
 fi
 ```
 
@@ -181,7 +182,7 @@ fi
 lo script `addprinc_home.sh` si occupa di creare la home directory in homes.mycompany.lan e settare
 i permessi corretti
 ```bash
-#!/bin/bash -e
+#!/bin/bash
 
 PRINC_NAME=$1
 PRINC_DEP=$2
@@ -243,29 +244,40 @@ kadmin.local delprinc $PRINC_NAME/$PRINC_DEP
 
 
 # remove principal from department group
+BASE_DN="cn=$PRINC_DEP,ou=$PRINC_DEP,cn=MYCOMPANY.LAN,cn=KrbContainer,dc=mycompany,dc=lan"
 PRINC_FULL_NAME="$PRINC_NAME/$PRINC_DEP@MYCOMPANY.LAN"
 ADMIN_DN="cn=admin,dc=mycompany,dc=lan"
 LDAP_GROUP_DN="cn=$PRINC_DEP,ou=$PRINC_DEP,cn=MYCOMPANY.LAN,cn=krbContainer,dc=mycompany,dc=lan"
 PRINC_DN="krbPrincipalName=$PRINC_FULL_NAME,$BASE_DN"
 
+
+# if LDAP group only contains this principal, delete group
+if [ $(ldapsearch -H ldapi:/// -x -D $ADMIN_DN -w $LDAP_ADMIN_PWD -b $BASE_DN member | grep -E '^member:' | wc -l) -eq 1 ]; then
+    ldapdelete -x -H ldapi:/// -D $ADMIN_DN -w $LDAP_ADMIN_PWD "$LDAP_GROUP_DN"
+    echo "last member of LDAP group $PRINC_DEP removed, group was removed"
+else
 ldapmodify -x -H ldapi:/// -D $ADMIN_DN -w $LDAP_ADMIN_PWD <<EOF
 dn: $LDAP_GROUP_DN
 changetype: modify
 delete: member
 member: $PRINC_DN
 EOF
-
+fi
 
 # delete local user
-deluser ${PRINC_NAME}_$PRINC_DEP
-
+deluser ${PRINC_NAME}_$PRINC_DEP > /dev/null 2>&1
+echo "deleted local user ${PRINC_NAME}_$PRINC_DEP"
 
 # delete user from workstation
-ssh root@ws$WS_NO.$PRINC_DEP.mycompany.lan "deluser --force $PRINC_NAME"
+ssh root@ws$WS_NO.$PRINC_DEP.mycompany.lan "deluser --force $PRINC_NAME > /dev/null 2>&1"
+if [ $? -eq 0 ]; then
+    echo "deleted user $PRINC_NAME from workstation"
+else
+    could "an exception occurred while deleting user $PRINC_NAME from workstation"
+fi
 
-
-# delete remote home
+# delete home share
 ssh root@homes.mycompany.lan "rm -r /homes/$PRINC_DEP/$PRINC_NAME"
-
+echo "deleted home share /homes/$PRINC_DEP/$PRINC_NAME"
 ```
 
