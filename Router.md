@@ -350,6 +350,8 @@ Se tutto è a posto possiamo riavviare bind9
 systemctl restart bind9
 ```
 
+![alt text](screenshots/router/dns/checkconf_checkzone.png)
+
 ## Configurazione NTP
 
 Di default le distribuzioni Ubuntu vengono shippate con timedatectl e timesyncd
@@ -374,7 +376,7 @@ pool 2.it.pool.ntp.org
 pool 3.it.pool.ntp.org
 ```
 
-Una volta sostituiti i pool di default con questi possiamo riavviare chrony
+Una volta sostituiti ai pool di default possiamo riavviare chrony
 ```
 systemctl restart chrony
 ```
@@ -390,7 +392,7 @@ apt install chrony
 ```
 
 Modifichiamo `/etc/chront/chrony.conf` in modo che il client usi ntp.mycompany.lan
-come il suo unico server scambiando le direttive `pool` di default con 
+come il suo unico server. Quindi eliminiamo le direttive `pool` di default e le sostituiamo con: 
 ```
 server ntp.mycompany.lan
 ```
@@ -400,9 +402,6 @@ Infine applichiamo le modifiche:
 systemctl restart chrony
 ```
 Opzionalmente possiamo verificare lo status di sincronizzazione eseguendo `chronyc sources`.
-L'output dovrebbe restituire qualcosa di simile:
-```
-MS Name/IP address         Stratum Poll Reach LastRx Last sample               
-===============================================================================
-^* _gateway                      3   9   377   227    -71us[  -95us] +/-   13ms
-```
+L'output dovrebbe restituire qualcosa di simile (mostro l'output di 4 client diversi):
+
+![alt text](screenshots/router/ntp/chronyc-sources.png)
