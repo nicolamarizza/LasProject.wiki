@@ -81,6 +81,27 @@ Installiamo i pacchetti necessari
 apt install krb5-user libapache2-mod-auth-gssapi
 ```
 
+Modifichiamo `/etc/krb5.conf`, impostando il default realm e inserendo il nome DNS del KDC server:
+```
+[libdefaults]
+        default_realm = MYCOMPANY.LAN
+        kdc_timesync = 1
+        ccache_type = 4
+        forwardable = true
+        proxiable = true
+
+[realms]
+        MYCOMPANY.LAN = {
+                kdc = kdc1.mycompany.lan
+                admin_server = kdc1.mycompany.lan
+                krb_master = kdc1.mycompany.lan
+        }
+
+[domain_realm]
+        .mycompany.lan = MYCOMPANY.LAN
+        mycompany.lan = MYCOMPANY.LAN
+```
+
 Ora dobbiamo registrare il servizio CRM come kerberos principal. Torniamo al server kdc1.mycompany.lan ed eseguiamo:
 ```bash
 kadmin.local addprinc -randkey HTTP/crm.mycompany.lan
