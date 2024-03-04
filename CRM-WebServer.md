@@ -1,0 +1,238 @@
+## Overview
+
+A scopo dimostrativo questo webserver avrà 4 pagine:
+1) crm.mycompany.lan/anon/: non richiede nè autenticazione nè autorizzazione
+2) crm.mycompany.lan/common/: richiede autenticazione kerberos, nessuna autorizzazione
+3) crm.mycompany.lan/sales/: richiede autenticazione kerberos e appartenenza del client al dipartimento vendite
+4) crm.mycompany.lan/customercare/: richiede autenticazione kerberos e appartenenza del client al dipartimento customercare
+
+Ovviamente i dettagli implementativi del webserver in sè verranno semplificati e ci limiteremo solamente ad analizzare le risposte
+per verificare il corretto funzionamento del meccanismo di autentcazione/autorizzazione.
+
+## File statici del webserver
+
+Installiamo apache2
+```bash
+apt update
+apt install apache2
+```
+
+Durante l'installazione verrà automaticamente creato l'unix user `www-data`.
+
+I file statici verranno serviti dalla directory `/var/www/crm`. Se non esiste già la creiamo e ne modifichiamo l'ownership in modo che www-data
+vi abbia accesso
+```bash
+mkdir /var/www/crm
+chown -R www-data:www-data /var/www/
+```
+
+La directory `/var/www/crm` conterrà le seguenti directory, ciascuna contenente il proprio index.html
+1) `anon/index.html`:
+```html
+<html>
+    <body>
+        <h1>Anonymous area</h1>
+    </body>
+</html>
+```
+2) `common/index.html`:
+```html
+<html>
+    <body>
+        <h1>Page reserved to generic Kerberos principals</h1>
+    </body>
+</html>
+```
+3) `sales/index.html`:
+```html
+<html>
+    <body>
+        <h1>Page reserved to the sales department</h1>
+    </body>
+</html>
+```
+4) `customercare/index.html`:
+```html
+<html>
+    <body>
+        <h1>Page reserved to the customercare department</h1>
+    </body>
+</html>
+```
+
+La struttura finale dei file statici è questa:
+
+![alt text](screenshots/crm/var_www_tree.png)
+
+
+## Autenticazione Kerberos
+
+Il processo di autenticazione Kerberos storicamente veniva gestito dal modulo apache mod_auth_kerb, ora sostituito da [mod_auth_gssapi](https://github.com/gssapi/mod_auth_gssapi).
+Questo modulo astrae i dettagli implementativi del meccanismo di autenticazione sottostante (nel nostro caso appunto Kerberos) esponendo un GSSAPI (Generic Security Services API).
+
+Il meccanismo che utilizza è [www-authenticate:Negotiate](https://www.ietf.org/rfc/rfc4559.txt), ne dovremo quindi tenere
+conto quando faremo i nostri test con curl.
+Questo modulo consente comunque [www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617) come meccanismo di fallback, nel caso di kerberos
+proverà ad ottenere un TGT loggandosi come kerberos principal utilizzando username e password forniti tramite http request
+
+
+Installiamo i pacchetti necessari
+```bash
+apt install krb5-user libapache2-mod-auth-gssapi
+```
+
+Ora dobbiamo registrare il servizio CRM come kerberos principal. Torniamo al server kdc1.mycompany.lan ed eseguiamo:
+```bash
+kadmin.local addprinc -randkey HTTP/crm.mycompany.lan
+```
+
+Utilizziamo l'opzione -randkey in quanto non è importante impostare una password, perchè ora creeremo un keytab che il webserver utilizzerà per
+autenticarsi verso il KDC:
+```bash
+kadmin.local ktadd -k ./http.keytab HTTP/crm.mycompany.lan"
+```
+
+Ora non ci resta che spostare questo file nel webserver. Decidiamo di storarlo come `/etc/apache2/http.keytab`.
+Non dimentichiamoci di settare i permessi in modo tale che sia leggibile dall'utente www-data:
+```bash
+chown www-data:www-data /etc/apache2/http.keytab
+```
+
+## Autorizzazione LDAP
+
+
+Il processo di autorizzazione verrà gestito dal modulo [mod_authnz_ldap](https://httpd.apache.org/docs/2.4/mod/mod_authnz_ldap.html).
+
+Questo modulo prevede due fasi: la fase di autenticazione e la fase di autorizzazione.
+Durante la fase di autenticazione di default si serve del meccanismo [www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617) per cercare all'interno del DIT l'utente con l'username ottenuto dalla richiesta http, e prova a loggarsi usando la password fornita. Dopo di che passa alla fase di autorizzazione, effettuando un'ulteriore ricerca.
+
+Noi vogliamo fare bypassare la parte di autorizzazione, in quanto nel nostro caso è gestita da **mod_auth_gssapi**, pertanto faremo in modo che **mod_authnz_ldap** si logghi sempre con un account LDAP dedicato al webserver.
+
+Spostiamoci quindi nuovamente sul server kdc1.mycompany.lan e creiamo l'utente LDAP per il webserver.
+
+Prima di tutto generiamo una password a piacere utilizzando l'utility slappasswd (nel mio caso la password sarà letteralmente "secret")
+```
+root@kdc1:~# slappasswd -h {SHA}
+New password: 
+Re-enter new password: 
+{SHA}5en6G6MezRroT3XKqkdPOmY/BfQ=
+```
+
+Successivamente creiamo l'utente LDAP usando l'hash ottenuto allo step precedente come userPassword:
+```
+ldapadd -x -D cn=admin,dc=mycompany,dc=lan -W << EOF
+dn: uid=HTTP/crm.mycompany.lan@MYCOMPANY.LAN,cn=MYCOMPANY.LAN,cn=krbContainer,dc=mycompany,dc=lan
+uid: HTTP/crm.mycompany.lan@MYCOMPANY.LAN
+objectClass: account
+objectClass: simpleSecurityObject
+userPassword: {SHA}5en6G6MezRroT3XKqkdPOmY/BfQ=
+description: Account used by crm.mycompany.lan for authorization purposes
+EOF
+```
+
+Infine aggiungiamo i permessi di lettura verso il subtree del realm
+```
+ldapmodify -Q -Y EXTERNAL -H ldapi:/// <<EOF
+dn: olcDatabase={1}mdb,cn=config
+add: olcAccess
+olcAccess: {2}to dn.subtree=cn=MYCOMPANY.LAN,cn=krbContainer,dc=mycompany,dc=lan
+  by dn.exact="uid=HTTP/crm.mycompany.lan@MYCOMPANY.LAN,cn=MYCOMPANY.LAN,cn=krbContainer,dc=mycompany,dc=lan" read
+  by * write
+EOF
+```
+
+Ricordo che i numeri fra parentesi graffe determinano l'ordine della regola, essenziale per il corretto funzionamento.
+
+Per verificare la correttezza delle regole possiamo effettuare un ldapsearch sul subtree cn=config
+```bash
+ldapsearch -Q -Y EXTERNAL -H ldapi:/// -b olcDatabase={1}mdb,cn=config -s sub
+```
+
+![alt text](screenshots/kdc1/ldap/olcaccess.png)
+
+
+## Webserver Config
+
+Tutti gli attori del processo di auth sono pronti, resta solo da creare i file di configurazione.
+
+Ci serviremo di un file di configurazione comune a tutte le location, che storeremo come `/etc/apache2/sites-available/crm_auth_common.conf`:
+```
+AuthType GSSAPI
+AuthName "CRM Kerberos"
+GssapiCredStore keytab:/etc/apache2/http.keytab
+GssapiAllowedMech krb5
+GssapiBasicAuth On
+GssapiBasicAuthMech krb5
+GssapiPublishErrors On
+GssapiPublishMech On
+
+AuthLDAPBindDN "uid=HTTP/crm.mycompany.lan@MYCOMPANY.LAN, cn=MYCOMPANY.LAN, cn=krbContainer, dc=mycompany, dc=lan"
+AuthLDAPBindPassword secret
+AuthLdapUrl "ldap://kdc1.mycompany.lan/cn=MYCOMPANY.LAN, cn=krbContainer, dc=mycompany, dc=lan?krbPrincipalName"
+```
+
+Spiego le direttive più importanti:
+1) AuthType: serve ad attivare mod_auth_gssapi
+2) GssapiCredStore: è la location del keytab che abbiamo creato nella [fase precedente](##Autenticazione-Kerberos). Verrà usata
+   dal webserver per autenticarsi verso il KDC
+3) GssapiAllowedMech: è il meccanismo principale di autenticazione ([www-authenticate:Negotiate](https://www.ietf.org/rfc/rfc4559.txt))
+4) GssapiBasicAuthMech: è il meccanismo di fallback di autenticazione ([www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617))
+5) AuthLDAPBindDN: consente l'override della fase di autenticazione di **mod_authnz_ldap**, qui specifichiamo che vogliamo effettuare il bind con l'utente dedicato al webserver
+6) AuthLDAPBindPassword: la password in chiaro dell'utente LDAP per la fase di bind. Qui "secret" non è una keyword, ma la password che ho impostato nella [fase precedente](##Autorizzazione-LDAP)
+7) AuthLdapUrl: specifica il base DN per la ricerca in fase di autorizzazione e l'attributo da cercare (krbPrincipalName). Il valore dell'attributo viene fornito dal modulo **mod_auth_gssapi** una volta completata la fase di autenticazione
+
+
+Passiamo ora al config principale, storato in `/etc/apache2/sites-available/crm.conf`
+```
+<VirtualHost *:80>
+    ServerAdmin         webmaster@localhost
+    ServerName          crm.mycompany.lan
+    DocumentRoot        /var/www/crm/
+    ErrorLog            /var/log/apache2/crm.error.log
+    CustomLog           /var/log/apache2/crm.access.log combined
+
+    LoadModule  ldap_module /usr/lib/apache2/modules/mod_ldap.so
+    LoadModule  authnz_ldap_module /usr/lib/apache2/modules/mod_authnz_ldap.so
+
+    <Location /anon>
+    </Location>
+
+    <Location /common>
+        Include /etc/apache2/sites-available/crm_auth_common.conf
+        Require valid-user
+    </Location>
+
+    <Location /sales>
+        Include /etc/apache2/sites-available/crm_auth_common.conf
+
+        <RequireAll>
+            Require valid-user
+            Require ldap-group cn=sales, ou=sales, cn=MYCOMPANY.LAN, cn=krbContainer, dc=mycompany, dc=lan
+        </RequireAll>
+    </Location>
+
+    <Location /customercare>
+        Include /etc/apache2/sites-available/crm_auth_common.conf
+
+        <RequireAll>
+            Require valid-user
+            Require ldap-group cn=customercare, ou=customercare, cn=MYCOMPANY.LAN, cn=krbContainer, dc=mycompany, dc=lan
+        </RequireAll>
+    </Location>
+</VirtualHost>
+```
+
+Da notare che:
+1) La location /anon non richiede nè autenticazione nè autorizzazione
+2) la location /common richiede valid-user, ovvero il successo della fase di autenticazione kerberos
+3) le altre due location, oltre a richiedere valid-user, richiedono anche che l'utente faccia parte del gruppo LDAP di cui il DN è specificato.
+Questa direttiva costituisce la fase di autorizzazione gestita da **mod_authnz_ldap**
+
+
+Attiviamo il website e restartiamo il server
+```bash
+a2ensite /etc/apache2/sites-available/crm.conf
+systemctl restart apache2
+```
+
+![alt text](screenshots/crm/a2ensite_restart.png)
