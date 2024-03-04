@@ -24,6 +24,15 @@ E applichiamo le modifiche
 netplan apply
 ```
 
+## SSH
+
+Le principali operazioni di amministrazione avverranno da questo host e coinvolgeranno altri host distribuiti all'interno della rete.
+È necessario quindi che l'amministratore abbia accesso remoto a tutti questi host come root.
+
+La scelta dell'algoritmo è personale, solitamente uso ed25519, in quanto la chiave pubblica è breve e facilmente leggibile.
+
+![ssh-keygen](screenshots/kdc1/admin/keygen.png)
+
 # Kerberos
 
 Per il servizio di autenticazione Kerberos ci serviremo dell'implementazione [MIT-Kerberos](https://web.mit.edu/kerberos/) con un backend database [OpenLDAP](https://www.openldap.org/).
