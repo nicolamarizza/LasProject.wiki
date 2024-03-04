@@ -14,6 +14,7 @@
 
 # Demo
 * [Admin demo][admin_demo]
+* [Kerberos-PAM demo][krb5_pam]
 
 [home]: https://github.com/nicolamarizza/LasProject/wiki/Project-Overview
 [development_env]: https://github.com/nicolamarizza/LasProject/wiki/Ambiente-di-Sviluppo
@@ -24,3 +25,4 @@
 [workstations]: https://github.com/nicolamarizza/LasProject/wiki/Workstations
 [admin_utilities]: https://github.com/nicolamarizza/LasProject/wiki/Amministrazione
 [admin_demo]: https://github.com/nicolamarizza/LasProject/wiki/Admin-Demo
+[krb5_pam]: https://github.com/nicolamarizza/LasProject/wiki/Kerberos--Pam-Demo
