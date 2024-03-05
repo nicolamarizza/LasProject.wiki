@@ -2,9 +2,9 @@
 
 ## Creazione su QNAP Virtualization Station
 
-Allochiamo 1TB di storage e 16BG di ram.
+![alt text](screenshots/homes/vm_creation/01.png)
 
-TODO: home-export vm creation screenshots
+![alt text](screenshots/homes/vm_creation/02_network.png)
 
 ## Installazione Ubuntu Server
 ![alt text](screenshots/generic_vm_installation/00_try_or_install.png)
@@ -15,11 +15,13 @@ TODO: home-export vm creation screenshots
 
 ![alt text](screenshots/generic_vm_installation/03_ubuntu_server.png)
 
-TODO: configure at least one interface
+![alt text](screenshots/homes/vm_creation/04_network.png)
 
 ![alt text](screenshots/generic_vm_installation/05_proxy_address.png)
 
 ![alt text](screenshots/generic_vm_installation/06_mirror_address.png)
+
+![alt text](screenshots/homes/vm_creation/07_guided_storage_configuration.png)
 
 ## Partizionamento
 Supponiamo di voler accomodare almeno 10 home per dipartimento, ciascuna da 25GB massimo.
@@ -42,18 +44,7 @@ Questo porta lo schema di partizionamento a:
 ```
 
 Abbiamo ancora 446GB disponibili.
-Consideriamo che in futuro potremmo voler creare un nuovo dipartimento con le stesse necessità di storage. 
-Tenendo questo in considerazione, allochiamo spazio aggiuntivo a sales e customercare:
-```
-/:                          10GB
-/homes/sales:               300GB
-/homes/customercare:        300GB
-/var/log:                   20GB
-/swap:                      24GB
-```
-
-Tenendo 300GB liberi per un eventuale dipartimento futuro possiamo servire un massimo di 12 home
-per dipartimento. Altrimenti possiamo allocare il rimanente ai due dipartimenti già esistenti:
+Possiamo allocare il rimanente ai due dipartimenti già esistenti:
 ```
 /:                          10GB
 /homes/sales:               450GB
@@ -62,11 +53,19 @@ per dipartimento. Altrimenti possiamo allocare il rimanente ai due dipartimenti 
 /swap:                      24GB
 ```
 
-TODO: configure a guided storage layout or create a custom one
+Oppure, considerando che in futuro potremmo voler creare un nuovo dipartimento con le stesse necessità di storage,
+ridimensioniamo i dipartimenti a 10 home ciascuno e lasciamo lo spazio rimanente libero.
+```
+/:                          10GB
+/homes/sales:               300GB
+/homes/customercare:        300GB
+/var/log:                   20GB
+/swap:                      24GB
+```
 
-TODO: storage configuration
+![alt text](screenshots/homes/vm_creation/08_storage_configuration.png)
 
-TODO: storage configuration continue
+![alt text](screenshots/homes/vm_creation/09_storage_configuration_continue.png)
 
 ![alt text](screenshots/generic_vm_installation/10_username_password.png)
 
