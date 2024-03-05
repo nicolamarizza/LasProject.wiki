@@ -141,11 +141,6 @@ subnet 192.168.1.0 netmask 255.255.255.0 {
                 fixed-address 192.168.1.6;
         }
 
-        host sales_ws1 {
-                hardware ethernet 52:54:00:44:68:38;
-                fixed-address 192.168.2.5;
-        }
-
 }
 
 subnet 192.168.2.0 netmask 255.255.255.0 {
@@ -154,7 +149,13 @@ subnet 192.168.2.0 netmask 255.255.255.0 {
         option ntp-servers 192.168.2.1;
         option routers 192.168.2.1;
         option subnet-mask 255.255.255.0;
-        range 192.168.2.10 192.168.2.253;
+        range 192.168.2.20 192.168.2.253;
+
+        host sales_ws1 {
+                hardware ethernet 52:54:00:44:68:38;
+                fixed-address 192.168.2.5;
+        }
+        
 }
 
 subnet 192.168.3.0 netmask 255.255.255.0 {
@@ -163,9 +164,13 @@ subnet 192.168.3.0 netmask 255.255.255.0 {
         option ntp-servers 192.168.3.1;
         option routers 192.168.3.1;
         option subnet-mask 255.255.255.0;
-        range 192.168.3.10 192.168.3.253;
-}
+        range 192.168.3.20 192.168.3.253;
 
+        host customercare_ws1 {
+                hardware ethernet 52:54:00:78:07:5b;
+                fixed-address 192.168.3.5;
+        }
+}
 ```
 
 Applichiamo le modifiche
@@ -225,8 +230,9 @@ dns				IN		CNAME		router
 ntp				IN		CNAME		router
 
 ; A records
-router				IN		A		192.168.1.1
-ws1.sales			IN		A		192.168.2.5
+router                  IN		A		192.168.1.1
+ws1.sales		IN		A		192.168.2.5
+ws1.customercare	IN		A		192.168.3.5
 ```
 
 Creiamo la view `sales.mycompany.lan`:
@@ -259,9 +265,10 @@ ntp				IN		CNAME		router
 router				IN		A		192.168.3.1
 ```
 
-Da notare che `servers.mycompany.lan` include la voce:
+Da notare che `servers.mycompany.lan` include le voci:
 ```
-ws1.sales			IN		A		192.168.2.5
+ws1.sales		IN		A		192.168.2.5
+ws1.customercare	IN		A		192.168.3.5
 ```
 Questo perchè ho deciso di rendere gli indirizzi delle workstation visibili solamente per questioni di amministrazione,
 e quindi saranno disponibili solo nella subnet 192.168.1.0/24
@@ -291,7 +298,7 @@ options {
 };
 ```
 
-Ora modifichiamo il file `/etc/bind/named.conf.options`. In questo file definiamo con che criterio mostrare determinate
+Ora modifichiamo il file `/etc/bind/named.conf.local`. In questo file definiamo con che criterio mostrare determinate
 view ai client
 ```
 //
@@ -330,18 +337,53 @@ view "customercare-view" {
 };
 ```
 
+Quando si decide di utilizzare le view, non si possono avere zone fuori dalle view. Dobbiamo quindi modificare il file 
+`/etc/bind/named.conf.default-zones` e racchiudere il tutto in una view:
+```
+view "def" {
+        // prime the server with knowledge of the root servers
+        zone "." {
+                type hint;
+                file "/usr/share/dns/root.hints";
+        };
+
+        // be authoritative for the localhost forward and reverse zones, and for
+        // broadcast zones as per RFC 1912
+
+        zone "localhost" {
+                type master;
+                file "/etc/bind/db.local";
+        };
+
+        zone "127.in-addr.arpa" {
+                type master;
+                file "/etc/bind/db.127";
+        };
+
+        zone "0.in-addr.arpa" {
+                type master;
+                file "/etc/bind/db.0";
+        };
+
+        zone "255.in-addr.arpa" {
+                type master;
+                file "/etc/bind/db.255";
+        };
+};
+```
+
 Ora possiamo testare le configurazioni e le zone.
 Per testare le configurazioni è sufficiente testare named.conf, in quanto è il file principale nel quale vengono incluse
 tutte le altre configurazioni.
 ```
-named-checkconf named.conf
+named-checkconf /etc/bind/named.conf
 ```
 
 Infine testiamo le zone
 ```
-named-checkzone mycompany.lan servers.mycompany.lan
-named-checkzone mycompany.lan sales.mycompany.lan
-named-checkzone mycompany.lan customercare.mycompany.lan
+named-checkzone mycompany.lan /etc/bind/zones/servers.mycompany.lan
+named-checkzone mycompany.lan /etc/bind/zones/sales.mycompany.lan
+named-checkzone mycompany.lan /etc/bind/zones/customercare.mycompany.lan
 ```
 
 Se tutto è a posto possiamo riavviare bind9
