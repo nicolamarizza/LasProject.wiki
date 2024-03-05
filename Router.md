@@ -1,4 +1,4 @@
-# Creazione VM
+# Configurazione VM
 
 ## Creazione su QNAP Virtualization Station
 Il router, come tutte le VM che andrò a creare in seguito, verranno create a partire dall'immagine ubuntu-22.04.3-live-server-amd64.iso
@@ -29,10 +29,9 @@ Nelle schermate successive aggiungeremo i virtual adapter da collegare ai relati
 ![alt text](screenshots/router/vm_creation/07_guided_storage_configuration.png)
 
 ## Partizionamento
-Come menzionato nella sezione [Ambiente di sviluppo](https://github.com/nicolamarizza/LasProject/wiki/Ambiente-di-Sviluppo), Qnap non mi consente
-di partizionare il disco virtuale della VM, comunque proporrò una possibile strategia.
-Siccome questa VM svolgerà unicamente la funzione di router non saranno necessari partizionamenti particolari, se non un minimo di accortezza per i
-file di log:
+
+Siccome questa VM svolgerà unicamente la funzione di router non saranno necessari partizionamenti particolari, 
+se non un minimo di accortezza per i file di log:
 ```
 /:          10GB
 /var/log:   10GB
