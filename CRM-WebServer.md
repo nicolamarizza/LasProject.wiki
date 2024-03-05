@@ -1,4 +1,66 @@
-## Overview
+# Configurazione VM
+
+## Creazione su QNAP Virtualization Station
+
+![alt text](screenshots/crm/vm_creation/01.png)
+
+![alt text](screenshots/crm/vm_creation/02_network.png)
+
+## Installazione Ubuntu Server
+![alt text](screenshots/generic_vm_installation/00_try_or_install.png)
+
+![alt text](screenshots/generic_vm_installation/01_language_eng.png)
+
+![alt text](screenshots/generic_vm_installation/02_keyboard_it.png)
+
+![alt text](screenshots/generic_vm_installation/03_ubuntu_server.png)
+
+![alt text](screenshots/crm/vm_creation/04_network.png)
+
+![alt text](screenshots/generic_vm_installation/05_proxy_address.png)
+
+![alt text](screenshots/generic_vm_installation/06_mirror_address.png)
+
+![alt text](screenshots/crm/vm_creation/07_guided_storage_configuration.png)
+
+## Partizionamento
+
+In questo server hosteremo il nostro sito CRM.
+
+Per la root partition 20GB sono più che sufficienti, in quanto non dovremo installare molti programmi.
+
+Supponiamo di avere 48GB di ram, alloco una partizione di swap da 25GB (circa 0.5*ram)
+
+Riservo 50GB di log
+
+Per questa dimostrazione dovremo hostare un solo sito, comunque dobbiamo tenere in considerazione che potremmo
+volerne hostare altri. Supponiamo che ciascun sito occupi 50GB, 40GB di sito e 10GB di database. Possiamo hostare
+un massimo di 3 siti.
+
+Alloco lo spazio rimanente a root
+
+```
+/:              25GB
+/var/log:       50GB
+/var/www:       120GB
+/var:           30GB
+/swap:          25GB
+```
+
+![alt text](screenshots/crm/vm_creation/08_storage_configuration.png)
+
+![alt text](screenshots/crm/vm_creation/09_storage_configuration_continue.png)
+
+![alt text](screenshots/generic_vm_installation/10_username_password.png)
+
+![alt text](screenshots/generic_vm_installation/11_skip_ubuntu_pro.png)
+
+![alt text](screenshots/generic_vm_installation/12_install_ssh_server.png)
+
+![alt text](screenshots/generic_vm_installation/13_featured_server_snaps.png)
+
+
+# Overview
 
 A scopo dimostrativo questo webserver avrà 4 pagine:
 1) crm.mycompany.lan/anon/: non richiede nè autenticazione nè autorizzazione
@@ -9,7 +71,7 @@ A scopo dimostrativo questo webserver avrà 4 pagine:
 Ovviamente i dettagli implementativi del webserver in sè verranno semplificati e ci limiteremo solamente ad analizzare le risposte
 per verificare il corretto funzionamento del meccanismo di autentcazione/autorizzazione.
 
-## File statici del webserver
+# File statici del webserver
 
 Installiamo apache2
 ```bash
@@ -65,7 +127,7 @@ La struttura finale dei file statici è questa:
 ![alt text](screenshots/crm/var_www_tree.png)
 
 
-## Autenticazione Kerberos
+# Autenticazione Kerberos
 
 Il processo di autenticazione Kerberos storicamente veniva gestito dal modulo apache mod_auth_kerb, ora sostituito da [mod_auth_gssapi](https://github.com/gssapi/mod_auth_gssapi).
 Questo modulo astrae i dettagli implementativi del meccanismo di autenticazione sottostante (nel nostro caso appunto Kerberos) esponendo un GSSAPI (Generic Security Services API).
@@ -119,7 +181,7 @@ Non dimentichiamoci di settare i permessi in modo tale che sia leggibile dall'ut
 chown www-data:www-data /etc/apache2/http.keytab
 ```
 
-## Autorizzazione LDAP
+# Autorizzazione LDAP
 
 
 Il processo di autorizzazione verrà gestito dal modulo [mod_authnz_ldap](https://httpd.apache.org/docs/2.4/mod/mod_authnz_ldap.html).
@@ -172,7 +234,7 @@ ldapsearch -Q -Y EXTERNAL -H ldapi:/// -b olcDatabase={1}mdb,cn=config -s sub
 ![alt text](screenshots/kdc1/ldap/olcaccess.png)
 
 
-## Webserver Config
+# Webserver Config
 
 Tutti gli attori del processo di auth sono pronti, resta solo da creare i file di configurazione.
 
