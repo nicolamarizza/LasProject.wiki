@@ -93,4 +93,6 @@ applichiamo le modifiche:
 systemctl restart nfs-server
 ```
 
-Il grosso delle configurazioni verrà gestito tramite script dall'ammimistratore del kdc
+![alt text](screenshots/homes/create_export.png)
+
+Il resto delle configurazioni verrà gestito tramite script dall'ammimistratore del kdc
