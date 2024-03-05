@@ -27,3 +27,12 @@ Effettuiamo il login di bob
 Dimostro che il login ha coinvolto il KDC
 
 ![alt text](screenshots/demo/kerberos-pam/wireshark_bob_login.png)
+
+# Cambio password
+
+![alt text](screenshots/demo/kerberos-pam/password_change.png)
+
+## Wireshark
+
+![alt text](screenshots/demo/kerberos-pam/wireshark_password_change.png)
+
