@@ -143,6 +143,12 @@ Installiamo i pacchetti necessari
 apt install krb5-user libapache2-mod-auth-gssapi
 ```
 
+![alt text](screenshots/crm/krb5_01.png)
+
+![alt text](screenshots/crm/krb5_02.png)
+
+![alt text](screenshots/crm/krb5_03.png)
+
 Modifichiamo `/etc/krb5.conf`, impostando il default realm e inserendo il nome DNS del KDC server:
 ```
 [libdefaults]
@@ -172,8 +178,10 @@ kadmin.local addprinc -randkey HTTP/crm.mycompany.lan
 Utilizziamo l'opzione -randkey in quanto non è importante impostare una password, perchè ora creeremo un keytab che il webserver utilizzerà per
 autenticarsi verso il KDC:
 ```bash
-kadmin.local ktadd -k ./http.keytab HTTP/crm.mycompany.lan"
+kadmin.local ktadd -k ./http.keytab HTTP/crm.mycompany.lan
 ```
+
+![alt text](screenshots/crm/ktadd.png)
 
 Ora non ci resta che spostare questo file nel webserver. Decidiamo di storarlo come `/etc/apache2/http.keytab`.
 Non dimentichiamoci di settare i permessi in modo tale che sia leggibile dall'utente www-data:
@@ -195,11 +203,10 @@ Spostiamoci quindi nuovamente sul server kdc1.mycompany.lan e creiamo l'utente L
 
 Prima di tutto generiamo una password a piacere utilizzando l'utility slappasswd (nel mio caso la password sarà letteralmente "secret")
 ```
-root@kdc1:~# slappasswd -h {SHA}
-New password: 
-Re-enter new password: 
-{SHA}5en6G6MezRroT3XKqkdPOmY/BfQ=
+slappasswd -h {SHA}
 ```
+
+![alt text](screenshots/crm/slappasswd.png)
 
 Successivamente creiamo l'utente LDAP usando l'hash ottenuto allo step precedente come userPassword:
 ```
@@ -213,6 +220,8 @@ description: Account used by crm.mycompany.lan for authorization purposes
 EOF
 ```
 
+![alt text](screenshots/crm/ldapadd_http.png)
+
 Infine aggiungiamo i permessi di lettura verso il subtree del realm
 ```
 ldapmodify -Q -Y EXTERNAL -H ldapi:/// <<EOF
@@ -223,6 +232,8 @@ olcAccess: {2}to dn.subtree=cn=MYCOMPANY.LAN,cn=krbContainer,dc=mycompany,dc=lan
   by * write
 EOF
 ```
+
+![alt text](screenshots/crm/olcaccess.png)
 
 Ricordo che i numeri fra parentesi graffe determinano l'ordine della regola, essenziale per il corretto funzionamento.
 
@@ -236,18 +247,15 @@ ldapsearch -Q -Y EXTERNAL -H ldapi:/// -b olcDatabase={1}mdb,cn=config -s sub
 
 # Webserver Config
 
-Tutti gli attori del processo di auth sono pronti, resta solo da creare i file di configurazione.
+Ora che tutti gli attori del processo di auth sono pronti, possiamo tornare sul server CRM e creare i file di configurazione.
 
 Ci serviremo di un file di configurazione comune a tutte le location, che storeremo come `/etc/apache2/sites-available/crm_auth_common.conf`:
 ```
 AuthType GSSAPI
-AuthName "CRM Kerberos"
 GssapiCredStore keytab:/etc/apache2/http.keytab
 GssapiAllowedMech krb5
 GssapiBasicAuth On
 GssapiBasicAuthMech krb5
-GssapiPublishErrors On
-GssapiPublishMech On
 
 AuthLDAPBindDN "uid=HTTP/crm.mycompany.lan@MYCOMPANY.LAN, cn=MYCOMPANY.LAN, cn=krbContainer, dc=mycompany, dc=lan"
 AuthLDAPBindPassword secret
@@ -259,17 +267,18 @@ Spiego le direttive più importanti:
 2) GssapiCredStore: è la location del keytab che abbiamo creato nella [fase precedente](##Autenticazione-Kerberos). Verrà usata
    dal webserver per autenticarsi verso il KDC
 3) GssapiAllowedMech: è il meccanismo principale di autenticazione ([www-authenticate:Negotiate](https://www.ietf.org/rfc/rfc4559.txt))
-4) GssapiBasicAuthMech: è il meccanismo di fallback di autenticazione ([www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617))
-5) AuthLDAPBindDN: consente l'override della fase di autenticazione di **mod_authnz_ldap**, qui specifichiamo che vogliamo effettuare il bind con l'utente dedicato al webserver
-6) AuthLDAPBindPassword: la password in chiaro dell'utente LDAP per la fase di bind. Qui "secret" non è una keyword, ma la password che ho impostato nella [fase precedente](##Autorizzazione-LDAP)
-7) AuthLdapUrl: specifica il base DN per la ricerca in fase di autorizzazione e l'attributo da cercare (krbPrincipalName). Il valore dell'attributo viene fornito dal modulo **mod_auth_gssapi** una volta completata la fase di autenticazione
+4) GssapiBasicAuth: abilita il meccanismo ([www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617)) di fallback di autenticazione 
+5) GssapiBasicAuthMech: è il meccanismo di fallback
+6) AuthLDAPBindDN: consente l'override della fase di autenticazione di **mod_authnz_ldap**, qui specifichiamo che vogliamo effettuare il bind con l'utente dedicato al webserver
+7) AuthLDAPBindPassword: la password in chiaro dell'utente LDAP per la fase di bind. Qui "secret" non è una keyword, ma la password che ho impostato nella [fase precedente](##Autorizzazione-LDAP)
+8) AuthLdapUrl: specifica il base DN per la ricerca in fase di autorizzazione e l'attributo da cercare (krbPrincipalName). Il valore dell'attributo viene fornito dal modulo **mod_auth_gssapi** una volta completata la fase di autenticazione
 
 
 Passiamo ora al config principale, storato in `/etc/apache2/sites-available/crm.conf`
 ```
+ServerName          crm.mycompany.lan
+
 <VirtualHost *:80>
-    ServerAdmin         webmaster@localhost
-    ServerName          crm.mycompany.lan
     DocumentRoot        /var/www/crm/
     ErrorLog            /var/log/apache2/crm.error.log
     CustomLog           /var/log/apache2/crm.access.log combined
@@ -314,7 +323,8 @@ Questa direttiva costituisce la fase di autorizzazione gestita da **mod_authnz_l
 
 Attiviamo il website e restartiamo il server
 ```bash
-a2ensite /etc/apache2/sites-available/crm.conf
+a2dissite 000-default
+a2ensite crm
 systemctl restart apache2
 ```
 
