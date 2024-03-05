@@ -297,6 +297,11 @@ In [dbmodules] abbiamo altre opzioni relative al backend database
     kdc = FILE:/var/log/krb5/kdc.log
 ```
 
+Creiamo la directory per i file di log
+```
+mkdir /var/log/krb5
+```
+
 Ora creiamo il file relativo all'opzione `ldap_service_password_file`:
 ```
 kdb5_ldap_util -D cn=admin,dc=mycompany,dc=lan stashsrvpw -f /etc/krb5kdc/service.keyfile uid=kdc-service,dc=mycompany,dc=lan
