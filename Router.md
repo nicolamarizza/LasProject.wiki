@@ -402,7 +402,7 @@ a timesyncd ma più avanzata e recente.
 
 Useremo chrony anche lato server
 
-In `/etc/chrony/chrony.conf` aggiungiamo le seguenti righe per consentire ai client di contattarci
+In `/etc/chrony/chrony.conf` aggiungiamo in fondo al file le seguenti righe per consentire ai client di contattarci
 ```
 allow 192.168.1.0/24
 allow 192.168.2.0/24
@@ -424,7 +424,7 @@ systemctl restart chrony
 
 ### Configurazione client NTP
 
-Per brevità includo qui le configurazioni comuni a tutti i client NTP.
+Tutti gli host della rete (tranne il router) dovranno seguire questa configurazione.
 
 Installare il pacchetto chrony:
 ```bash
