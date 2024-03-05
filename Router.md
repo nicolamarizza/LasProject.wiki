@@ -11,7 +11,6 @@ Nelle schermate successive aggiungeremo i virtual adapter da collegare ai relati
 
 ![alt text](screenshots/router/vm_creation/03_network.png)
 
-
 ## Installazione Ubuntu Server
 ![alt text](screenshots/generic_vm_installation/00_try_or_install.png)
 
@@ -21,11 +20,13 @@ Nelle schermate successive aggiungeremo i virtual adapter da collegare ai relati
 
 ![alt text](screenshots/generic_vm_installation/03_ubuntu_server.png)
 
-TODO: configure at least one interface
+![alt text](screenshots/router/vm_creation/04_network.png)
 
 ![alt text](screenshots/generic_vm_installation/05_proxy_address.png)
 
 ![alt text](screenshots/generic_vm_installation/06_mirror_address.png)
+
+![alt text](screenshots/router/vm_creation/07_guided_storage_configuration.png)
 
 ## Partizionamento
 Come menzionato nella sezione [Ambiente di sviluppo](https://github.com/nicolamarizza/LasProject/wiki/Ambiente-di-Sviluppo), Qnap non mi consente
@@ -37,11 +38,9 @@ file di log:
 /var/log:   10GB
 ```
 
-TODO: configure a guided storage layout or create a custom one
+![alt text](screenshots/router/vm_creation/08_storage_configuration.png)
 
-TODO: storage configuration
-
-TODO: storage configuration continue
+![alt text](screenshots/router/vm_creation/09_storage_configuration_continue.png)
 
 ![alt text](screenshots/generic_vm_installation/10_username_password.png)
 
