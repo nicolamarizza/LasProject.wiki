@@ -85,7 +85,7 @@ apt install nfs-server
 
 aggiungiamo la seguente riga a `/etc/exports`:
 ```
-/homes  *(rw,sync,no_subtree_check)
+/homes  *(rw,sync,crossmnt,no_root_squash,no_subtree_check)
 ```
 
 applichiamo le modifiche:
