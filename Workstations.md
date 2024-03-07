@@ -1,12 +1,14 @@
 # Creazione VM
 
+Queste configurazioni sono comuni a tutte le workstation di tutti i dipartimenti.
+
+In questa sezione mostrerò l'esempio della configurazione di ws1.sales.mycompany.lan
+
 ## Creazione su QNAP Virtualization Station
 
-Le workstation saranno relativamente leggere, in quanto il grosso dello storage (le home) sono fornite dal servizio di export.
-Considerando quindi che lo spazio sarà occupato principalmente da programmi, potrebbe essere verosimile attrezzarle di 250GB NVME ciascuna.
-Non saranno necessarie strategie di partizionamento particolari
+![alt text](screenshots/router/vm_creation/01.png)
 
-TODO: home-export vm creation screenshots
+![alt text](screenshots/router/vm_creation/02_network.png)
 
 ## Installazione Ubuntu Server
 ![alt text](screenshots/generic_vm_installation/00_try_or_install.png)
@@ -17,17 +19,29 @@ TODO: home-export vm creation screenshots
 
 ![alt text](screenshots/generic_vm_installation/03_ubuntu_server.png)
 
-TODO: configure at least one interface
+![alt text](screenshots/router/vm_creation/04_network.png)
 
 ![alt text](screenshots/generic_vm_installation/05_proxy_address.png)
 
 ![alt text](screenshots/generic_vm_installation/06_mirror_address.png)
 
-TODO: configure a guided storage layout or create a custom one
+![alt text](screenshots/router/vm_creation/07_guided_storage_configuration.png)
 
-TODO: storage configuration
+Considerando che lo spazio sarà occupato principalmente da programmi, potrebbe essere verosimile attrezzarle di 250GB NVME ciascuna.
 
-TODO: storage configuration continue
+Alloco 10GB per la swap (circa 0.5 * ram, verosimilmente di 16GB) e 10GB per i file di log.
+
+Le home sono fornite dal servizio di home export, quindi non è necessaria una partizione dedicata.
+
+```
+/:              230GB
+/var/log:       10GB
+/swap:          10GB
+```
+
+![alt text](screenshots/router/vm_creation/08_storage_configuration.png)
+
+![alt text](screenshots/router/vm_creation/09_storage_configuration_continue.png)
 
 ![alt text](screenshots/generic_vm_installation/10_username_password.png)
 
@@ -36,7 +50,6 @@ TODO: storage configuration continue
 ![alt text](screenshots/generic_vm_installation/12_install_ssh_server.png)
 
 ![alt text](screenshots/generic_vm_installation/13_featured_server_snaps.png)
-
 
 # Configurazioni
 
@@ -58,6 +71,7 @@ generata nella sezione [Kerberos Server](https://github.com/nicolamarizza/LasPro
 
 Installiamo krb5-user
 ```bash
+apt update
 apt install krb5-user
 ```
 
@@ -152,3 +166,5 @@ Infine applichiamo le modifiche
 ```bash
 systemctl restart autofs
 ```
+
+![alt text](screenshots/client/autofs/configure_restart.png)
