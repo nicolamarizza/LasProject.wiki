@@ -81,51 +81,11 @@ apt install apache2
 
 Durante l'installazione verrà automaticamente creato l'unix user `www-data`.
 
-I file statici verranno serviti dalla directory `/var/www/crm`. Se non esiste già la creiamo e ne modifichiamo l'ownership in modo che www-data
-vi abbia accesso
+I file statici verranno serviti dalla directory [`/var/www/crm`](https://github.com/nicolamarizza/LasProject/tree/main/crm.mycompany.lan/var/www/crm). Se non esiste già la creiamo e ne modifichiamo l'ownership in modo che www-data vi abbia accesso
 ```bash
 mkdir /var/www/crm
 chown -R www-data:www-data /var/www/
 ```
-
-La directory `/var/www/crm` conterrà le seguenti directory, ciascuna contenente il proprio index.html
-1) `anon/index.html`:
-```html
-<html>
-    <body>
-        <h1>Anonymous area</h1>
-    </body>
-</html>
-```
-2) `common/index.html`:
-```html
-<html>
-    <body>
-        <h1>Page reserved to generic Kerberos principals</h1>
-    </body>
-</html>
-```
-3) `sales/index.html`:
-```html
-<html>
-    <body>
-        <h1>Page reserved to the sales department</h1>
-    </body>
-</html>
-```
-4) `customercare/index.html`:
-```html
-<html>
-    <body>
-        <h1>Page reserved to the customercare department</h1>
-    </body>
-</html>
-```
-
-La struttura finale dei file statici è questa:
-
-![alt text](screenshots/crm/var_www_tree.png)
-
 
 # Autenticazione Kerberos
 
@@ -149,26 +109,7 @@ apt install krb5-user libapache2-mod-auth-gssapi
 
 ![alt text](screenshots/crm/krb5_03.png)
 
-Modifichiamo `/etc/krb5.conf`, impostando il default realm e inserendo il nome DNS del KDC server:
-```
-[libdefaults]
-        default_realm = MYCOMPANY.LAN
-        kdc_timesync = 1
-        ccache_type = 4
-        forwardable = true
-        proxiable = true
-
-[realms]
-        MYCOMPANY.LAN = {
-                kdc = kdc1.mycompany.lan
-                admin_server = kdc1.mycompany.lan
-                krb_master = kdc1.mycompany.lan
-        }
-
-[domain_realm]
-        .mycompany.lan = MYCOMPANY.LAN
-        mycompany.lan = MYCOMPANY.LAN
-```
+Modifichiamo [`/etc/krb5.conf`](https://github.com/nicolamarizza/LasProject/tree/main/crm.mycompany.lan/etc/krb5.conf), impostando il default realm e inserendo il nome DNS del KDC server.
 
 Ora dobbiamo registrare il servizio CRM come kerberos principal. Torniamo al server kdc1.mycompany.lan ed eseguiamo:
 ```bash
@@ -249,18 +190,7 @@ ldapsearch -Q -Y EXTERNAL -H ldapi:/// -b olcDatabase={1}mdb,cn=config -s sub
 
 Ora che tutti gli attori del processo di auth sono pronti, possiamo tornare sul server CRM e creare i file di configurazione.
 
-Ci serviremo di un file di configurazione comune a tutte le location, che storeremo come `/etc/apache2/sites-available/crm_auth_common.conf`:
-```
-AuthType GSSAPI
-GssapiCredStore keytab:/etc/apache2/http.keytab
-GssapiAllowedMech krb5
-GssapiBasicAuth On
-GssapiBasicAuthMech krb5
-
-AuthLDAPBindDN "uid=HTTP/crm.mycompany.lan@MYCOMPANY.LAN, cn=MYCOMPANY.LAN, cn=krbContainer, dc=mycompany, dc=lan"
-AuthLDAPBindPassword secret
-AuthLdapUrl "ldap://kdc1.mycompany.lan/cn=MYCOMPANY.LAN, cn=krbContainer, dc=mycompany, dc=lan?krbPrincipalName"
-```
+Ci serviremo di un file di configurazione comune a tutte le location, che storeremo come [`/etc/apache2/sites-available/crm_auth_common.conf`](https://github.com/nicolamarizza/LasProject/blob/main/crm.mycompany.lan/etc/apache2/sites-available/crm_auth_common.conf).
 
 Spiego le direttive più importanti:
 1) AuthType: serve ad attivare mod_auth_gssapi
@@ -274,45 +204,7 @@ Spiego le direttive più importanti:
 8) AuthLdapUrl: specifica il base DN per la ricerca in fase di autorizzazione e l'attributo da cercare (krbPrincipalName). Il valore dell'attributo viene fornito dal modulo **mod_auth_gssapi** una volta completata la fase di autenticazione
 
 
-Passiamo ora al config principale, storato in `/etc/apache2/sites-available/crm.conf`
-```
-ServerName          crm.mycompany.lan
-
-<VirtualHost *:80>
-    DocumentRoot        /var/www/crm/
-    ErrorLog            /var/log/apache2/crm.error.log
-    CustomLog           /var/log/apache2/crm.access.log combined
-
-    LoadModule  ldap_module /usr/lib/apache2/modules/mod_ldap.so
-    LoadModule  authnz_ldap_module /usr/lib/apache2/modules/mod_authnz_ldap.so
-
-    <Location /anon>
-    </Location>
-
-    <Location /common>
-        Include /etc/apache2/sites-available/crm_auth_common.conf
-        Require valid-user
-    </Location>
-
-    <Location /sales>
-        Include /etc/apache2/sites-available/crm_auth_common.conf
-
-        <RequireAll>
-            Require valid-user
-            Require ldap-group cn=sales, ou=sales, cn=MYCOMPANY.LAN, cn=krbContainer, dc=mycompany, dc=lan
-        </RequireAll>
-    </Location>
-
-    <Location /customercare>
-        Include /etc/apache2/sites-available/crm_auth_common.conf
-
-        <RequireAll>
-            Require valid-user
-            Require ldap-group cn=customercare, ou=customercare, cn=MYCOMPANY.LAN, cn=krbContainer, dc=mycompany, dc=lan
-        </RequireAll>
-    </Location>
-</VirtualHost>
-```
+Passiamo ora al config principale, storato in [`/etc/apache2/sites-available/crm.conf`](https://github.com/nicolamarizza/LasProject/blob/main/crm.mycompany.lan/etc/apache2/sites-available/crm.conf).
 
 Da notare che:
 1) La location /anon non richiede nè autenticazione nè autorizzazione
