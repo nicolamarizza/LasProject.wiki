@@ -9,21 +9,6 @@ Sotto `/root/utilities` troviamo una directory per ogni possibile azione:
 2) `addprinc`: contiene tutti gli script necessari per creare un utente
 3) `delprinc`: contiene tutti gli script necessari per eliminare un utente
 
-all'interno di ciascuna di queste directory vi è un'unico script che agisce da "entry point". Per comodità
-conviene creare un symlink in `/usr/bin`. Possiamo servirci di questo semplice script:
-```bash
-for dir in $(ls -1 /root/utilities); do
-    script=/root/utilities/$dir/$dir.sh
-
-    chmod +x $script
-    ln -fsT $script /usr/bin/$dir
-
-    echo "created symlink /usr/bin/$dir for $script"
-done
-```
-
-![util_symlink](screenshots/kdc1/admin/util_symlink.png)
-
 ## wsinit.sh
 
 Questo script viene eseguito alla creazione di una workstation.
@@ -300,3 +285,23 @@ ssh root@homes.mycompany.lan "rm -r /homes/$PRINC_DEP/$PRINC_NAME"
 echo "deleted home share /homes/$PRINC_DEP/$PRINC_NAME"
 ```
 
+# Creazione symlinks
+
+Questa è la struttura finale di `/root/utilities`
+
+![alt text](screenshots/admin/utilities_tree.png)
+
+all'interno di ciascuna di queste directory vi è un'unico script che agisce da "entry point". Per comodità
+conviene creare un symlink in `/usr/bin`. Possiamo servirci di questo semplice script:
+```bash
+for dir in $(ls -1 /root/utilities); do
+    script=/root/utilities/$dir/$dir.sh
+
+    chmod +x $script
+    ln -fsT $script /usr/bin/$dir
+
+    echo "created symlink /usr/bin/$dir for $script"
+done
+```
+
+![util_symlink](screenshots/kdc1/admin/util_symlink.png)
