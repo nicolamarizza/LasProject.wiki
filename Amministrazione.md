@@ -5,11 +5,11 @@ Le principali operazioni di amministrazione verranno eseguite dal server KDC
 # Tool di amministrazione
 
 Sotto `/root/utilities` troviamo una directory per ogni possibile azione:
-1) `wsinit`: contiene tutti i file e gli script necessari per inizializzare una workstation
-2) `addprinc`: contiene tutti gli script necessari per creare un utente
-3) `delprinc`: contiene tutti gli script necessari per eliminare un utente
+1) [`wsinit`]()https://github.com/nicolamarizza/LasProject/tree/main/kdc1.mycompany.lan/root/utilities/wsinit: contiene tutti i file e gli script necessari per inizializzare una workstation
+2) [`addprinc`](https://github.com/nicolamarizza/LasProject/tree/main/kdc1.mycompany.lan/root/utilities/addprinc): contiene tutti gli script necessari per creare un utente
+3) [`delprinc`](https://github.com/nicolamarizza/LasProject/tree/main/kdc1.mycompany.lan/root/utilities/delprinc): contiene tutti gli script necessari per eliminare un utente
 
-## wsinit.sh
+## [wsinit.sh](https://github.com/nicolamarizza/LasProject/tree/main/kdc1.mycompany.lan/root/utilities/wsinit/wsinit.sh)
 
 Questo script viene eseguito alla creazione di una workstation.
 Quando viene installata una nuova workstation, l'unica configurazione in loco necessaria è l'installazione
