@@ -90,10 +90,53 @@ aggiungiamo la seguente riga a `/etc/exports`:
 ```
 
 applichiamo le modifiche:
-```
+```bash
 systemctl restart nfs-server
 ```
 
 ![alt text](screenshots/homes/create_export.png)
 
-Il resto delle configurazioni verrà gestito tramite script dall'ammimistratore del kdc
+# Configurazione Quota
+
+```bash
+apt install quota
+```
+
+verifichiamo di essere in possesso dei moduli kernel necessari
+```bash
+find /lib/modules/ -type f -name '*quota_v*.ko*'
+```
+
+![alt text](screenshots/homes/quota/modules.png)
+
+Modifichiamo `/etc/fstab` in modo da abilitare il sistema di quota
+
+![alt text](screenshots/homes/quota/fstab.png)
+
+Rimontiamo il filesystem
+```bash
+mount -o remount /homes/sales
+mount -o remount /homes/customercare
+```
+
+Creiamo i file di quota
+```bash
+quotacheck -cugm /homes/sales
+quotacheck -cugm /homes/customercare
+```
+
+Aggiungiamo i moduli della quota al kernel usando la versione ottenuta al secondo step
+```bash
+modprobe quota_v1 -S 5.15.0-97-generic
+modprobe quota_v2 -S 5.15.0-97-generic
+```
+
+![alt text](screenshots/homes/quota/modprobe.png)
+
+Infine abilitiamo la quota
+```bash
+quotaon -v /homes/sales
+quotaon -v /homes/customercare
+```
+
+Le quote per i dipendenti verranno settate tramite script dall'amministratore del kdc

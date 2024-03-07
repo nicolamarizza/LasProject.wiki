@@ -33,13 +33,33 @@ Nello specifico si occupa di:
 4) Creare tramite ssh la sua home all'interno di homes.mycompany.lan
 5) Creare l'utente all'interno di una delle workstation, utilizzando UID e GID generati al passo **3**
 
+Lo script [`addprinc_ws.sh`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/addprinc/addprinc_ws.sh) si occupa di creare l'utente (ed eventualmente il gruppo) presso la workstation.
 
-lo script [`addprinc_home.sh`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/addprinc/addprinc_home.sh) si occupa di creare la home directory in homes.mycompany.lan e settare
-i permessi corretti.
+Infine lo script [`addprinc_home.sh`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/addprinc/addprinc_home.sh) si occupa di creare la home directory in homes.mycompany.lan, settare
+i permessi corretti e la quota.
 
+### Quota
 
-Infine lo script [`addprinc_ws.sh`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/addprinc/addprinc_ws.sh) si occupa di creare l'utente (ed eventualmente il gruppo) presso la workstation.
+Abbiamo stabilito una hard-quota di 25GB per utente.
+Per impostare la quota giusta sui blocchi dobbiamo sapere la dimensione del blocco.
+Spostiamoci su homes.mycompany.lan
 
+Cerchiamo il nome della partizione
+```bash
+fdisk -l
+```
+
+E vediamo la dimensione del blocco
+```bash
+dumpe2fs $PARTITION_NAME | grep "Block size"
+```
+
+Nel mio caso tutte le partizioni hanno blocchi da 4096 byte
+
+![alt text](screenshots/homes/quota/blocksize.png)
+
+Questo significa che ogni utente deve avere una hard quota di 6553600 blocchi.
+Impostiamo una soft quota al 90% della hard quota, ovvero 5898240 blocchi.
 
 ## [delprinc.sh](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/delprinc/delprinc.sh)
 
