@@ -26,5 +26,5 @@
 [workstations]: https://github.com/nicolamarizza/LasProject/wiki/Workstations
 [admin_utilities]: https://github.com/nicolamarizza/LasProject/wiki/Amministrazione
 [admin_demo]: https://github.com/nicolamarizza/LasProject/wiki/Admin-Demo
-[krb5_pam]: https://github.com/nicolamarizza/LasProject/wiki/Kerberos--Pam-Demo
+[krb5_pam]: https://github.com/nicolamarizza/LasProject/wiki/Kerberos‐PAM-Demo
 [crm_demo]: https://github.com/nicolamarizza/LasProject/wiki/CRM-Demo

@@ -6,9 +6,9 @@ In questa sezione mostrerò l'esempio della configurazione di ws1.sales.mycompan
 
 ## Creazione su QNAP Virtualization Station
 
-![alt text](screenshots/router/vm_creation/01.png)
+![alt text](screenshots/client/vm_creation/01.png)
 
-![alt text](screenshots/router/vm_creation/02_network.png)
+![alt text](screenshots/client/vm_creation/02_network.png)
 
 ## Installazione Ubuntu Server
 ![alt text](screenshots/generic_vm_installation/00_try_or_install.png)
@@ -19,13 +19,13 @@ In questa sezione mostrerò l'esempio della configurazione di ws1.sales.mycompan
 
 ![alt text](screenshots/generic_vm_installation/03_ubuntu_server.png)
 
-![alt text](screenshots/router/vm_creation/04_network.png)
+![alt text](screenshots/client/vm_creation/04_network.png)
 
 ![alt text](screenshots/generic_vm_installation/05_proxy_address.png)
 
 ![alt text](screenshots/generic_vm_installation/06_mirror_address.png)
 
-![alt text](screenshots/router/vm_creation/07_guided_storage_configuration.png)
+![alt text](screenshots/client/vm_creation/07_guided_storage_configuration.png)
 
 Considerando che lo spazio sarà occupato principalmente da programmi, potrebbe essere verosimile attrezzarle di 250GB NVME ciascuna.
 
@@ -39,9 +39,9 @@ Le home sono fornite dal servizio di home export, quindi non è necessaria una p
 /swap:          10GB
 ```
 
-![alt text](screenshots/router/vm_creation/08_storage_configuration.png)
+![alt text](screenshots/client/vm_creation/08_storage_configuration.png)
 
-![alt text](screenshots/router/vm_creation/09_storage_configuration_continue.png)
+![alt text](screenshots/client/vm_creation/09_storage_configuration_continue.png)
 
 ![alt text](screenshots/generic_vm_installation/10_username_password.png)
 
@@ -53,7 +53,7 @@ Le home sono fornite dal servizio di home export, quindi non è necessaria una p
 
 # Configurazioni
 
-Tutte le configurazioni che seguono (ad eccezione della sezione [SSH](##SSH)) verranno eseguite automaticamente dall'amministratore 
+Tutte le configurazioni che seguono (ad eccezione della sezione [SSH](#SSH)) verranno eseguite automaticamente dall'amministratore 
 tramite script, e pertanto le includerò solo per spiegarne i dettagli.
 
 Ricordarsi che tutte le occorrenze di "WS_DEP" verranno sostituite in base al dipartimento della workstation.
@@ -83,25 +83,19 @@ installiamo il pacchetto `libpam-krb5`
 apt install libpam-krb5
 ```
 
-I tre gruppi PAM fondamentali a questo scopo si trovano sotto `/etc/pam.d` e sono:
-1) **common-auth**: essenziale per effettuare la login presso il KDC
-2) **common-password**: essenziale per sincronizzare le operazioni di modifica della password verso il KDC
-3) **common-account**: alcune accortezze vanno anche verso questo gruppo, per il corretto funzionamento di **common-auth**
-
-Al momento dell'installazione di libpam-krb5 verranno automaticamente modificati i gruppi sopra elencati, abbiamo però bisogno di apportare alcune modifiche.
-Vogliamo infatti che l'utente utilizzi unicamente il suo nome per loggarsi, mentre l'informazione del dipartimento dovrebbe essere aggiunta automaticamente
+Al momento dell'installazione di libpam-krb5 verranno automaticamente modificati i file sotto pam.d aggiungendo le direttive per Kerberos, abbiamo però bisogno di apportare alcune modifiche.
+Questo perchè vogliamo che l'utente utilizzi unicamente il suo nome per loggarsi, mentre l'informazione del dipartimento dovrebbe essere aggiunta automaticamente
 prima di essere inviata al KDC.
 
-Modifichiamo [`/etc/pam.d/common-auth`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-auth).
+I tre gruppi PAM fondamentali a questo scopo si trovano sotto `/etc/pam.d` e sono:
+1) [`/etc/pam.d/common-auth`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-auth): essenziale per effettuare la login presso il KDC
+2) [`/etc/pam.d/common-password`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-password): essenziale per sincronizzare le operazioni di modifica della password verso il KDC
+3) [`/etc/pam.d/common-account`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-account): alcune accortezze vanno anche verso questo gruppo, per il corretto funzionamento di **common-auth**
 
 Il flusso del meccanismo di auth funziona così:
 Per prima cosa viene tentata l'autenticazione verso il KDC, a patto che l'uid dell'utente sia almeno 1000 (altrimenti si passa all'autenticazione default)
-Prima di inviare l'username e la password al kdc, all'username viene concatenata la stringa "/sales". Questo impedisce all'impiegato alla workstation di 
+Prima di inviare l'username e la password al kdc, all'username viene concatenata la stringa "/WS_DEP". Questo impedisce all'impiegato alla workstation di 
 impersonare un impiegato di un altro dipartimento. L'opzione **force_alt_auth** fa sì che in caso di fallimento non venga usato l'username inserito senza la concatenazione (comportamento di fallback di default).
-
-Modifichiamo [`/etc/pam.d/common-password`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-password).
-
-Modifichiamo [`/etc/pam.d/common-account`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-account).
 
 ## Home export
 

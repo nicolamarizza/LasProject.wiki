@@ -194,8 +194,6 @@ olcAccess: {3}to dn.subtree="cn=krbContainer,dc=mycompany,dc=lan"
 EOF
 ```
 
-![alt text](screenshots/kdc1/kerberos_ldap/add_ldap_entities_permissions.png)
-
 ## Configurazione Kerberos
 
 Ora che il database LDAP è configurato ci rimane da configurare Kerberos in modo che lo utilizzi come database backend.

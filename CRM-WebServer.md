@@ -63,13 +63,13 @@ Alloco lo spazio rimanente a root
 # Overview
 
 A scopo dimostrativo questo webserver avrà 4 pagine:
-1) crm.mycompany.lan/anon/: non richiede nè autenticazione nè autorizzazione
-2) crm.mycompany.lan/common/: richiede autenticazione kerberos, nessuna autorizzazione
-3) crm.mycompany.lan/sales/: richiede autenticazione kerberos e appartenenza del client al dipartimento vendite
-4) crm.mycompany.lan/customercare/: richiede autenticazione kerberos e appartenenza del client al dipartimento customercare
+1) [crm.mycompany.lan/anon/](https://github.com/nicolamarizza/LasProject/blob/main/crm.mycompany.lan/var/www/crm/anon/index.html): non richiede nè autenticazione nè autorizzazione
+2) [crm.mycompany.lan/common/](https://github.com/nicolamarizza/LasProject/blob/main/crm.mycompany.lan/var/www/crm/common/index.html): richiede autenticazione kerberos, nessuna autorizzazione
+3) [crm.mycompany.lan/sales/](https://github.com/nicolamarizza/LasProject/blob/main/crm.mycompany.lan/var/www/crm/sales/index.html): richiede autenticazione kerberos e appartenenza del client al dipartimento vendite
+4) [crm.mycompany.lan/customercare/](https://github.com/nicolamarizza/LasProject/blob/main/crm.mycompany.lan/var/www/crm/customercare/index.html): richiede autenticazione kerberos e appartenenza del client al dipartimento customercare
 
 Ovviamente i dettagli implementativi del webserver in sè verranno semplificati e ci limiteremo solamente ad analizzare le risposte
-per verificare il corretto funzionamento del meccanismo di autentcazione/autorizzazione.
+per verificare il corretto funzionamento del meccanismo di auth.
 
 # File statici del webserver
 
@@ -138,7 +138,7 @@ Il processo di autorizzazione verrà gestito dal modulo [mod_authnz_ldap](https:
 Questo modulo prevede due fasi: la fase di autenticazione e la fase di autorizzazione.
 Durante la fase di autenticazione di default si serve del meccanismo [www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617) per cercare all'interno del DIT l'utente con l'username ottenuto dalla richiesta http, e prova a loggarsi usando la password fornita. Dopo di che passa alla fase di autorizzazione, effettuando un'ulteriore ricerca.
 
-Noi vogliamo fare bypassare la parte di autorizzazione, in quanto nel nostro caso è gestita da **mod_auth_gssapi**, pertanto faremo in modo che **mod_authnz_ldap** si logghi sempre con un account LDAP dedicato al webserver.
+Noi vogliamo bypassare la parte di autorizzazione, in quanto nel nostro caso è appunto gestita da **mod_auth_gssapi**, pertanto faremo in modo che **mod_authnz_ldap** si logghi sempre con un account LDAP dedicato al webserver.
 
 Spostiamoci quindi nuovamente sul server kdc1.mycompany.lan e creiamo l'utente LDAP per il webserver.
 
@@ -183,6 +183,8 @@ Per verificare la correttezza delle regole possiamo effettuare un ldapsearch sul
 ldapsearch -Q -Y EXTERNAL -H ldapi:/// -b olcDatabase={1}mdb,cn=config -s sub
 ```
 
+A questo punto del walkthrough i permessi dovrebbero essere questi, in questo ordine:
+
 ![alt text](screenshots/kdc1/ldap/olcaccess.png)
 
 
@@ -194,13 +196,13 @@ Ci serviremo di un file di configurazione comune a tutte le location, che storer
 
 Spiego le direttive più importanti:
 1) AuthType: serve ad attivare mod_auth_gssapi
-2) GssapiCredStore: è la location del keytab che abbiamo creato nella [fase precedente](##Autenticazione-Kerberos). Verrà usata
+2) GssapiCredStore: è la location del keytab che abbiamo creato nella [fase precedente](#Autenticazione-Kerberos). Verrà usata
    dal webserver per autenticarsi verso il KDC
 3) GssapiAllowedMech: è il meccanismo principale di autenticazione ([www-authenticate:Negotiate](https://www.ietf.org/rfc/rfc4559.txt))
-4) GssapiBasicAuth: abilita il meccanismo ([www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617)) di fallback di autenticazione 
+4) GssapiBasicAuth: abilita il meccanismo di autenticazione ([www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617)) di fallback
 5) GssapiBasicAuthMech: è il meccanismo di fallback
 6) AuthLDAPBindDN: consente l'override della fase di autenticazione di **mod_authnz_ldap**, qui specifichiamo che vogliamo effettuare il bind con l'utente dedicato al webserver
-7) AuthLDAPBindPassword: la password in chiaro dell'utente LDAP per la fase di bind. Qui "secret" non è una keyword, ma la password che ho impostato nella [fase precedente](##Autorizzazione-LDAP)
+7) AuthLDAPBindPassword: la password in chiaro dell'utente LDAP per la fase di bind. Qui "secret" non è una keyword, ma la password che ho impostato nella [fase precedente](#Autorizzazione-LDAP)
 8) AuthLdapUrl: specifica il base DN per la ricerca in fase di autorizzazione e l'attributo da cercare (krbPrincipalName). Il valore dell'attributo viene fornito dal modulo **mod_auth_gssapi** una volta completata la fase di autenticazione
 
 

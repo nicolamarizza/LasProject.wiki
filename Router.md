@@ -74,7 +74,7 @@ netplan apply
 
 ## Configurazione DHCP
 
-Modifichiamo [`/etc/dhcp/dhcpd.conf`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/dhcp/0dhcpd.conf) in modo da offrire a tutte e tre le subnet i [servizi](##Network) sopra elencati
+Modifichiamo [`/etc/dhcp/dhcpd.conf`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/dhcp/dhcpd.conf) in modo da offrire a tutte e tre le subnet i [servizi](#Network) sopra elencati
 specificando gli indirizzi statici per crm, kerberos server, home export server, e infine un esempio di una workstation del dipartimento vendite che ci tornerà utile dopo per effettuare dei test.
 
 Applichiamo le modifiche
@@ -89,7 +89,7 @@ Creiamo i seguenti file sotto `/root/iptables`
 1) [`clear.sh`](https://github.com/nicolamarizza/LasProject/blob/main/router/root/iptables/clear.sh): utility per resettare tutte le regole
 2) [`variables.sh`](https://github.com/nicolamarizza/LasProject/blob/main/router/root/iptables/variables.sh): usato per mettere a disposizione degli altri script variabili e funzioni
 3) [`main.sh`](https://github.com/nicolamarizza/LasProject/blob/main/router/root/iptables/main.sh): lo script principale. È l'unico script che va eseguito in quanto è lui a fare un source di tutti gli altri script.
-4) [`testing.sh`](https://github.com/nicolamarizza/LasProject/blob/main/router/root/iptables/testing.sh): ho deciso di includere questo file che mi è stato utile in fase di sviluppo, consente tramite nat di accedere con ssh alle macchine delle varie subnet virtuali. Ad esempio, 192.168.11.x viene mappato a 192.168.1.x. Bisogna ricordarsi di aggiungere le static routes per quelle subnet sulla macchina host:
+4) [`testing.sh`](https://github.com/nicolamarizza/LasProject/blob/main/router/root/iptables/testing.sh): ho deciso di includere questo file che mi è stato utile in fase di sviluppo, consente tramite nat di accedere con ssh alle macchine delle varie subnet virtuali. Qualora si intenda usarlo bisogna ricordarsi uncommentarlo da main.sh e di aggiungere le static routes per quelle subnet sulla macchina host:
 ```bash
 ip route add 192.168.11.0/24 via $LAS_ROUTER_BRIDGED_IP
 ip route add 192.168.22.0/24 via $LAS_ROUTER_BRIDGED_IP
@@ -144,7 +144,7 @@ modificate sono
 Ora modifichiamo il file [`/etc/bind/named.conf.local`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/bind/named.conf.local). In questo file definiamo con che criterio mostrare determinate
 view ai client.
 
-Quando si decide di utilizzare le view, non si possono avere zone fuori dalle view. Dobbiamo quindi modificare il file 
+Quando si decide di utilizzare le view, non si possono avere zone al di fuori di esse. Dobbiamo quindi modificare il file 
 [`/etc/bind/named.conf.default-zones`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/bind/named.conf.default-zones) e racchiudere il tutto in una view.
 
 Ora possiamo testare le configurazioni e le zone.
@@ -184,7 +184,7 @@ allow 192.168.2.0/24
 allow 192.168.3.0/24
 ```
 
-Successivamente, sempre in `/etc/chrony/chrony.conf` scegliamo i server pool geograficamente più vicini a cui appoggiarci. Per individuarli possiamo servirci di [questo sito](https://support.ntp.org/bin/view/Servers/NTPPoolServers). Nel mio caso sono
+Successivamente, sempre in `/etc/chrony/chrony.conf` scegliamo i server pool geograficamente più vicini a cui appoggiarci. Per individuarli possiamo servirci di [questo sito](https://support.ntp.org/bin/view/Servers/NTPPoolServers). Nel nostro caso sono
 ```
 pool 0.it.pool.ntp.org
 pool 1.it.pool.ntp.org

@@ -30,7 +30,7 @@ Creiamo un nuovo utente, jake del dipartimento vendite
 
 ![alt text](screenshots/demo/addprinc/jake_sales.png)
 
-Vediamo che i due impiegati del dipartimento vendite sono stati aggiunti correttamente al gruppo LDAP
+Vediamo che i due impiegati del dipartimento vendite sono stati aggiunti correttamente all'organizational unit e al gruppo LDAP
 
 ![alt text](screenshots/demo/addprinc/ldap_final.png)
 
@@ -49,7 +49,7 @@ Eliminiamo mike di sales
 
 ![alt text](screenshots/demo/delprinc/mike_sales.png)
 
-Esistono ancora altri impiegati del dipartimento vendite, quindi viene semplicemente rimosso dal gruppo ldap
+Esistono ancora altri impiegati del dipartimento vendite, quindi viene semplicemente rimosso dall'organizational unit e dal gruppo ldap
 
 ![alt text](screenshots/demo/delprinc/ldap_mike_sales.png)
 
