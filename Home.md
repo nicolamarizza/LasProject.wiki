@@ -1,6 +1,6 @@
 ![alt text](schema.png)
 
-## Obbiettivi del progetto e overview
+# Obbiettivi del progetto
 
 In questo progetto andremo a configurare la rete privata di una piccola azienda.
 La nostra azienda (mycompany) è composta da due dipartimenti: il dipartimento vendite e il dipartimento customercare.
@@ -17,9 +17,7 @@ Ci sono tre sottoreti principali
 2) 192.168.2.0/24: sottorete del dipartimento vendite
 3) 192.168.3.0/24: sottorete del dipartimento customercare
 
-
 I servizi elencati all'inizio verranno forniti da:
 1) 192.168.1.2: il server Kerberos che comprende AS e KDC
 2) 192.168.1.5: il webserver CRM
 3) 192.168.1.6: il server NFS per l'export delle home
-

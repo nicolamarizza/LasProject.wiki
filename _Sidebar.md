@@ -1,5 +1,5 @@
 # Intro
-* [Project-Overview][home]
+* [Home][home]
 * [Ambiente di sviluppo][development_env]
 
 # Configurazione VM
@@ -17,7 +17,7 @@
 * [Kerberos-PAM demo][krb5_pam]
 * [Crm demo][crm_demo]
 
-[home]: https://github.com/nicolamarizza/LasProject/wiki/Project-Overview
+[home]: https://github.com/nicolamarizza/LasProject/wiki/Home
 [development_env]: https://github.com/nicolamarizza/LasProject/wiki/Ambiente-di-Sviluppo
 [router]: https://github.com/nicolamarizza/LasProject/wiki/Router
 [kerberos]: https://github.com/nicolamarizza/LasProject/wiki/Kerberos-Server
