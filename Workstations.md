@@ -75,26 +75,7 @@ apt update
 apt install krb5-user
 ```
 
-Modifichiamo `/etc/krb5.conf`, impostando il default realm e inserendo il nome DNS del KDC server:
-```
-[libdefaults]
-        default_realm = MYCOMPANY.LAN
-        kdc_timesync = 1
-        ccache_type = 4
-        forwardable = true
-        proxiable = true
-
-[realms]
-        MYCOMPANY.LAN = {
-                kdc = kdc1.mycompany.lan
-                admin_server = kdc1.mycompany.lan
-                krb_master = kdc1.mycompany.lan
-        }
-
-[domain_realm]
-        .mycompany.lan = MYCOMPANY.LAN
-        mycompany.lan = MYCOMPANY.LAN
-```
+Modifichiamo [`/etc/krb5.conf`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/krb5.conf), impostando il default realm e inserendo il nome DNS del KDC server.
 
 ### Configurazione PAM
 
@@ -113,35 +94,16 @@ Al momento dell'installazione di libpam-krb5 verranno automaticamente modificati
 Vogliamo infatti che l'utente utilizzi unicamente il suo nome per loggarsi, mentre l'informazione del dipartimento dovrebbe essere aggiunta automaticamente
 prima di essere inviata al KDC.
 
-Modifichiamo `/etc/pam.d/common-auth`
-```
-auth    [success=2 default=ignore]      pam_krb5.so minimum_uid=1000 force_alt_auth alt_auth_map=%s/sales
-auth    [success=1 default=ignore]      pam_unix.so nullok try_first_pass
-auth    requisite                       pam_deny.so
-auth    required                        pam_permit.so
-auth    optional                        pam_cap.so
-```
+Modifichiamo [`/etc/pam.d/common-auth`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-auth).
 
 Il flusso del meccanismo di auth funziona così:
 Per prima cosa viene tentata l'autenticazione verso il KDC, a patto che l'uid dell'utente sia almeno 1000 (altrimenti si passa all'autenticazione default)
 Prima di inviare l'username e la password al kdc, all'username viene concatenata la stringa "/sales". Questo impedisce all'impiegato alla workstation di 
 impersonare un impiegato di un altro dipartimento. L'opzione **force_alt_auth** fa sì che in caso di fallimento non venga usato l'username inserito senza la concatenazione (comportamento di fallback di default).
 
-Modifichiamo `/etc/pam.d/common-password`
-```
-password        [success=2 default=ignore]      pam_krb5.so minimum_uid=1000 force_alt_auth alt_auth_map=%s/sales
-password        [success=1 default=ignore]      pam_unix.so obscure use_authtok try_first_pass yescrypt
-password        requisite                       pam_deny.so
-password        required                        pam_permit.so
-```
+Modifichiamo [`/etc/pam.d/common-password`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-password).
 
-Modifichiamo `/etc/pam.d/common-account`
-```
-account [success=1 new_authtok_reqd=done default=ignore]        pam_unix.so
-account requisite                       pam_deny.so
-account required                        pam_permit.so
-account required                        pam_krb5.so minimum_uid=1000 force_alt_auth alt_auth_map=%s/sales
-```
+Modifichiamo [`/etc/pam.d/common-account`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-account).
 
 ## Home export
 
