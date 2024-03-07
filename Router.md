@@ -65,42 +65,7 @@ apt install net-tools isc-dhcp-server bind9 chrony
 
 ## Configurazione delle NIC
 
-Modifichiamo `/etc/netplan/00-installer-config.yaml` assegnando i nomi delle interfacce ai relativi indirizzi mac e le subnet alle relative NIC secondo lo [schema](schema.png)
-```
-network:
-  version: 2
-  ethernets:
-
-    ens0:
-      match:
-          macaddress: 00:0c:29:fb:7c:85
-      set-name: ens0
-      dhcp4: true
-
-    ens1:
-      match:
-          macaddress: 00:0c:29:fb:7c:7b
-      set-name: ens1
-      addresses: [192.168.1.1/24]
-      nameservers:
-        addresses: [127.0.0.1]
-
-    ens2:
-      match:
-          macaddress: 00:0c:29:fb:7c:99
-      set-name: ens2
-      addresses: [192.168.2.1/24]
-      nameservers:
-        addresses: [127.0.0.1]
-
-    ens3:
-      match:
-          macaddress: 00:0c:29:fb:7c:8f
-      set-name: ens3
-      addresses: [192.168.3.1/24]
-      nameservers:
-        addresses: [127.0.0.1]
-```
+Modifichiamo [`/etc/netplan/00-installer-config.yaml`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/netplan/00-installer-config.yaml) assegnando i nomi delle interfacce ai relativi indirizzi mac e le subnet alle relative NIC secondo lo [schema](schema.png)
 
 Applichiamo le modifiche
 ```
@@ -109,68 +74,8 @@ netplan apply
 
 ## Configurazione DHCP
 
-Modifichiamo `/etc/dhcp/dhcpd.conf` in modo da offrire a tutte e tre le subnet i [servizi](##Network) sopra elencati
+Modifichiamo [`/etc/dhcp/dhcpd.conf`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/dhcp/0dhcpd.conf) in modo da offrire a tutte e tre le subnet i [servizi](##Network) sopra elencati
 specificando gli indirizzi statici per crm, kerberos server, home export server, e infine un esempio di una workstation del dipartimento vendite che ci tornerà utile dopo per effettuare dei test.
-```
-default-lease-time 600;
-max-lease-time 7200;
-ddns-update-style none;
-
-subnet 192.168.1.0 netmask 255.255.255.0 {
-        option domain-name-servers 192.168.1.1;
-        option netbios-name-servers 192.168.1.1;
-        option ntp-servers 192.168.1.1;
-        option routers 192.168.1.1;
-        option subnet-mask 255.255.255.0;
-        range 192.168.1.10 192.168.1.253;
-
-
-        host crm {
-                hardware ethernet 00:0c:29:de:9f:5c;
-                fixed-address 192.168.1.5;
-        }
-
-        host kdc1 {
-                hardware ethernet 00:0c:29:80:06:da;
-                fixed-address 192.168.1.2;
-        }
-
-        host homes {
-                hardware ethernet 52:54:00:d5:31:6a;
-                fixed-address 192.168.1.6;
-        }
-
-}
-
-subnet 192.168.2.0 netmask 255.255.255.0 {
-        option domain-name-servers 192.168.2.1;
-        option netbios-name-servers 192.168.2.1;
-        option ntp-servers 192.168.2.1;
-        option routers 192.168.2.1;
-        option subnet-mask 255.255.255.0;
-        range 192.168.2.20 192.168.2.253;
-
-        host sales_ws1 {
-                hardware ethernet 52:54:00:44:68:38;
-                fixed-address 192.168.2.5;
-        }
-        
-}
-
-subnet 192.168.3.0 netmask 255.255.255.0 {
-        option domain-name-servers 192.168.3.1;
-        option netbios-name-servers 192.168.3.1;
-        option ntp-servers 192.168.3.1;
-        option routers 192.168.3.1;
-        option subnet-mask 255.255.255.0;
-        range 192.168.3.20 192.168.3.253;
-
-        host customercare_ws1 {
-                hardware ethernet 52:54:00:78:07:5b;
-                fixed-address 192.168.3.5;
-        }
-}
-```
 
 Applichiamo le modifiche
 ```
@@ -196,73 +101,14 @@ Questo file conterrà tutte le informazioni che sono condivise fra tutte le view
 
 Per prima cosa creiamo la directory `/etc/bind/zones`.
 
-Al suo interno creiamo la view `common`:
-```
-$ORIGIN mycompany.lan.
+Al suo interno creiamo la view [`common`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/bind/zones/common)
+Qui troviamo i nomi kdc1, crm e homes, ovvero i servizi comuni all'intera LAN.
 
-$TTL		604800
-@		IN		SOA		mycompany.lan. admin.lan. (
-							2024022810
-							604800
-							86400
-							2419200
-							604800
-						)
+Creiamo la view [`servers.mycompany.lan`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/bind/zones/servers.mycompany.lan)
 
-; A records
-kdc1				IN		A		192.168.1.2
-crm					IN		A		192.168.1.5
-homes				IN		A		192.168.1.6
-```
+Creiamo la view [`sales.mycompany.lan`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/bind/zones/sales.mycompany.lan)
 
-Non ci sorprenderà vedere le voci kdc1, crm e homes, in quanto sono proprio i servizi comuni all'intera LAN.
-
-Creiamo la view `servers.mycompany.lan`:
-```
-$INCLUDE /etc/bind/zones/common
-
-; name servers - NS records
-@		IN		NS		router
-
-; aliases
-dns				IN		CNAME		router
-ntp				IN		CNAME		router
-
-; A records
-router                  IN		A		192.168.1.1
-ws1.sales		IN		A		192.168.2.5
-ws1.customercare	IN		A		192.168.3.5
-```
-
-Creiamo la view `sales.mycompany.lan`:
-```
-$INCLUDE /etc/bind/zones/common
-
-; name servers - NS records
-@		IN		NS		router
-
-; aliases
-dns				IN		CNAME		router
-ntp				IN		CNAME		router
-
-; A records
-router				IN		A		192.168.2.1
-```
-
-Creiamo la view `customercare.mycompany.lan`:
-```
-$INCLUDE /etc/bind/zones/common
-
-; name servers - NS records
-@		IN		NS		router
-
-; aliases
-dns				IN		CNAME		router
-ntp				IN		CNAME		router
-
-; A records
-router				IN		A		192.168.3.1
-```
+Creiamo la view [`customercare.mycompany.lan`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/bind/zones/customercare.mycompany.lan)
 
 Da notare che `servers.mycompany.lan` include le voci:
 ```
@@ -273,103 +119,18 @@ Questo perchè ho deciso di rendere gli indirizzi delle workstation visibili sol
 e quindi saranno disponibili solo nella subnet 192.168.1.0/24
 
 
-Ora modifichiamo il file `/etc/bind/named.conf.options`. Alcune informazioni sono presenti di default, quelle che invece sono state
+Ora modifichiamo il file [`/etc/bind/named.conf.options`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/bind/named.conf.options). Alcune informazioni sono presenti di default, quelle che invece sono state
 modificate sono
 1) allow-recursion: in quanto DNS locale vogliamo che gli host interni ci possano delegare query ricorsive
 2) allow-query-cache: vogliamo che gli host interni possano accedere alla cache
 3) allow-query: stiamo fornendo il servizio di DNS agli host interni
-3) listen-on: vogliamo accettare richieste solamente provenienti dall'interno
+4) listen-on: vogliamo accettare richieste solamente provenienti dall'interno
 
-```
-options {
-	directory "/var/cache/bind";
-	dnssec-validation no;
-	listen-on-v6 { any; };
-
-	recursion yes;
-	allow-recursion {127.0.0.1; 192.168.1.0/24; 192.168.2.0/24; 192.168.3.0/24;};
-	allow-query-cache {127.0.0.1; 192.168.1.0/24; 192.168.2.0/24; 192.168.3.0/24;};
-	allow-query {127.0.0.1; 192.168.1.0/24; 192.168.2.0/24; 192.168.3.0/24;};
-	listen-on {127.0.0.1; 192.168.1.0/24; 192.168.2.0/24; 192.168.3.0/24;};
-	
-	forward first;
-	forwarders {8.8.8.8; 8.8.4.4;};
-};
-```
-
-Ora modifichiamo il file `/etc/bind/named.conf.local`. In questo file definiamo con che criterio mostrare determinate
-view ai client
-```
-//
-// Do any local configuration here
-//
-
-// Consider adding the 1918 zones here, if they are not used in your
-// organization
-//include "/etc/bind/zones.rfc1918";
-
-view "servers-view" {
-	match-clients { 192.168.1.0/24; localhost; };
-
-	zone "mycompany.lan" {
-		type master;
-		file "/etc/bind/zones/servers.mycompany.lan";
-	};
-};
-
-view "sales-view" {
-	match-clients { 192.168.2.0/24; };
-
-	zone "mycompany.lan" {
-		type master;
-		file "/etc/bind/zones/sales.mycompany.lan";
-	};
-};
-
-view "customercare-view" {
-	match-clients { 192.168.3.0/24; };
-
-	zone "mycompany.lan" {
-		type master;
-		file "/etc/bind/zones/customercare.mycompany.lan";
-	};
-};
-```
+Ora modifichiamo il file [`/etc/bind/named.conf.local`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/bind/named.conf.local). In questo file definiamo con che criterio mostrare determinate
+view ai client.
 
 Quando si decide di utilizzare le view, non si possono avere zone fuori dalle view. Dobbiamo quindi modificare il file 
-`/etc/bind/named.conf.default-zones` e racchiudere il tutto in una view:
-```
-view "def" {
-        // prime the server with knowledge of the root servers
-        zone "." {
-                type hint;
-                file "/usr/share/dns/root.hints";
-        };
-
-        // be authoritative for the localhost forward and reverse zones, and for
-        // broadcast zones as per RFC 1912
-
-        zone "localhost" {
-                type master;
-                file "/etc/bind/db.local";
-        };
-
-        zone "127.in-addr.arpa" {
-                type master;
-                file "/etc/bind/db.127";
-        };
-
-        zone "0.in-addr.arpa" {
-                type master;
-                file "/etc/bind/db.0";
-        };
-
-        zone "255.in-addr.arpa" {
-                type master;
-                file "/etc/bind/db.255";
-        };
-};
-```
+[`/etc/bind/named.conf.default-zones`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/bind/named.conf.default-zones) e racchiudere il tutto in una view.
 
 Ora possiamo testare le configurazioni e le zone.
 Per testare le configurazioni è sufficiente testare named.conf, in quanto è il file principale nel quale vengono incluse
@@ -401,7 +162,7 @@ a timesyncd ma più avanzata e recente.
 
 Useremo chrony anche lato server
 
-In `/etc/chrony/chrony.conf` aggiungiamo in fondo al file le seguenti righe per consentire ai client di contattarci
+In [`/etc/chrony/chrony.conf`](https://github.com/nicolamarizza/LasProject/blob/main/router/etc/chrony/chrony.conf) aggiungiamo in fondo al file le seguenti righe per consentire ai client di contattarci
 ```
 allow 192.168.1.0/24
 allow 192.168.2.0/24
