@@ -56,9 +56,7 @@ Le home sono fornite dal servizio di home export, quindi non è necessaria una p
 Tutte le configurazioni che seguono (ad eccezione della sezione [SSH](##SSH)) verranno eseguite automaticamente dall'amministratore 
 tramite script, e pertanto le includerò solo per spiegarne i dettagli.
 
-Le configurazioni che vedremo ora sono prese da una workstation del dipartimento vendite.
-Bisogna quindi tenere conto che tutte le occorrenze di "sales" varieranno in base al dipartimento della workstation.
-
+Ricordarsi che tutte le occorrenze di "WS_DEP" verranno sostituite in base al dipartimento della workstation.
 
 ## SSH
 
