@@ -80,6 +80,7 @@ ridimensioniamo i dipartimenti a 10 home ciascuno e lasciamo lo spazio rimanente
 
 Installiamo nfs-server
 ```bash
+apt update
 apt install nfs-server
 ```
 
