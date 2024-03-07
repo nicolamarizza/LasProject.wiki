@@ -424,6 +424,7 @@ systemctl restart chrony
 ### Configurazione client NTP
 
 Tutti gli host della rete (tranne il router) dovranno seguire questa configurazione.
+Le workstation verranno automaticamente configurate dalle [utility dell'amministratore](https://github.com/nicolamarizza/LasProject/wiki/Amministrazione).
 
 Installare il pacchetto chrony:
 ```bash
@@ -431,10 +432,10 @@ apt update
 apt install chrony
 ```
 
-Modifichiamo `/etc/chront/chrony.conf` in modo che il client usi ntp.mycompany.lan
+Modifichiamo `/etc/chrony/chrony.conf` in modo che il client usi ntp.mycompany.lan
 come il suo unico server. Quindi eliminiamo le direttive `pool` di default e le sostituiamo con: 
 ```
-server ntp.mycompany.lan
+server ntp.mycompany.lan iburst
 ```
 
 Infine applichiamo le modifiche:
