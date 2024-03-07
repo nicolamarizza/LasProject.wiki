@@ -82,6 +82,21 @@ Applichiamo le modifiche
 systemctl restart isc-dhcp-server
 ```
 
+## Configurazione firewall
+
+Creiamo i seguenti file sotto `/root/iptables`
+
+1) [`clear.sh`](https://github.com/nicolamarizza/LasProject/blob/main/router/root/iptables/clear.sh): utility per resettare tutte le regole
+2) [`variables.sh`](https://github.com/nicolamarizza/LasProject/blob/main/router/root/iptables/variables.sh): usato per mettere a disposizione degli altri script variabili e funzioni
+3) [`main.sh`](https://github.com/nicolamarizza/LasProject/blob/main/router/root/iptables/main.sh): lo script principale. È l'unico script che va eseguito in quanto è lui a fare un source di tutti gli altri script.
+4) [`testing.sh`](https://github.com/nicolamarizza/LasProject/blob/main/router/root/iptables/testing.sh): ho deciso di includere questo file che mi è stato utile in fase di sviluppo, consente tramite nat di accedere con ssh alle macchine delle varie subnet virtuali. Ad esempio, 192.168.11.x viene mappato a 192.168.1.x. Bisogna ricordarsi di aggiungere le static routes per quelle subnet sulla macchina host:
+```bash
+ip route add 192.168.11.0/24 via $LAS_ROUTER_BRIDGED_IP
+ip route add 192.168.22.0/24 via $LAS_ROUTER_BRIDGED_IP
+ip route add 192.168.33.0/24 via $LAS_ROUTER_BRIDGED_IP
+```
+
+
 ## Configurazione DNS
 
 Anche se non strettamente necessario forniremo le informazioni delle zone tramite view. 
