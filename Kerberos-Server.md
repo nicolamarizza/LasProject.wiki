@@ -27,8 +27,7 @@
 
 Questo server dovrà solamente runnare il KDC e un server LDAP, 10GB di root partition sono sufficienti.
 
-In questo server risiederanno le utility dell'amministratore sotto /root, perciò sarebbe opportuno dedicargli una partizione per non perderli
-qualora si dovesse reinstallare il sistema operativo.
+In questo server risiederanno le utility dell'amministratore sotto /root, perciò sarebbe opportuno dedicargli una partizione.
 
 Allochiamo 20GB di partizione di log in quanto opportuno per un server di auth.
 
@@ -113,7 +112,8 @@ dpkg-reconfigure slapd
 
 ![alt text](screenshots/kdc1/ldap/dpkg-reconfigure_output.png)
 
-Per predisporre il database per kerberos è necessario scaricare lo schema che kerberos, ottenibile tramite pacchetto krb5-kdc-ldap
+Per predisporre il database per kerberos è necessario scaricare lo schema che esso usa internamente per le sue operazioni
+di routine, ottenibile tramite pacchetto krb5-kdc-ldap
 ```
 apt install krb5-kdc-ldap schema2ldif
 ```
@@ -196,7 +196,7 @@ EOF
 
 ## Configurazione Kerberos
 
-Ora che il database LDAP è configurato ci rimane da configurare Kerberos in modo che lo utilizzi come database backend.
+Ora che il database LDAP è configurato ci rimane da configurare Kerberos in modo che lo utilizzi come backend database.
 
 Installiamo il pacchetto krb5-admin-server
 ```
@@ -209,7 +209,7 @@ Vengono così generati i file di configurazione `/etc/krb5.conf` e la directory 
 
 In [`/etc/krb5.conf`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/etc/krb5.conf) scriviamo le informazioni principali del realm, che chiameremo MYCOMPANY.LAN in accordo con la zona DNS.
 
-In [`/etc/krb5kdc/kdc.conf`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/etc/krb5kdc/kdc.conf) settiamo tutte le configurazioni relative al KDC. Alcune opzioni sono di default, per quelle degne di nota fornirò una breve spiegazione.
+In [`/etc/krb5kdc/kdc.conf`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/etc/krb5kdc/kdc.conf) settiamo tutte le configurazioni relative al KDC. Alcune opzioni sono di default, per quelle degne di nota fornirò una breve spiegazione:
 
 In [realms] abbiamo le informazioni del default realm:
 1) database_module: necessaria per settare il database ldap come backend database

@@ -2,7 +2,7 @@
 
 Queste configurazioni sono comuni a tutte le workstation di tutti i dipartimenti.
 
-In questa sezione mostrerò l'esempio della configurazione di ws1.sales.mycompany.lan
+In questa sezione mostrerò l'esempio della configurazione della VM ws1.sales.mycompany.lan
 
 ## Creazione su QNAP Virtualization Station
 
@@ -61,7 +61,7 @@ Ricordarsi che tutte le occorrenze di "WS_DEP" verranno sostituite in base al di
 ## SSH
 
 Per consentire le normali operazioni di amministrazione è necessario copiare la chiave pubblica ssh dell'amministratore 
-generata nella sezione [Kerberos Server](https://github.com/nicolamarizza/LasProject/wiki/Kerberos-Server) e aggiungerla al file `/root/.ssh/authorized_keys`.
+generata nella sezione [Kerberos Server](https://github.com/nicolamarizza/LasProject/wiki/Kerberos-Server#SSH) e aggiungerla al file `/root/.ssh/authorized_keys`.
 
 ## Kerberos
 
@@ -92,8 +92,8 @@ I tre gruppi PAM fondamentali a questo scopo si trovano sotto `/etc/pam.d` e son
 2) [`/etc/pam.d/common-password`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-password): essenziale per sincronizzare le operazioni di modifica della password verso il KDC
 3) [`/etc/pam.d/common-account`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/wsinit/etc/pam.d/common-account): alcune accortezze vanno anche verso questo gruppo, per il corretto funzionamento di **common-auth**
 
-Il flusso del meccanismo di auth funziona così:
-Per prima cosa viene tentata l'autenticazione verso il KDC, a patto che l'uid dell'utente sia almeno 1000 (altrimenti si passa all'autenticazione default)
+Il flusso del meccanismo di auth è il seguente:
+per prima cosa viene tentata l'autenticazione verso il KDC, a patto che l'uid dell'utente sia almeno 1000 (altrimenti si passa all'autenticazione default).
 Prima di inviare l'username e la password al kdc, all'username viene concatenata la stringa "/WS_DEP". Questo impedisce all'impiegato alla workstation di 
 impersonare un impiegato di un altro dipartimento. L'opzione **force_alt_auth** fa sì che in caso di fallimento non venga usato l'username inserito senza la concatenazione (comportamento di fallback di default).
 
@@ -111,7 +111,7 @@ Modifichiamo il file `/etc/auto.master` e aggiungiamo la riga
 
 Creiamo `/etc/auto.home`:
 ```
-*       -fstype=nfs4,rw homes.mycompany.lan:/homes/sales/&
+*       -fstype=nfs4,rw homes.mycompany.lan:/homes/WS_DEP/&
 ```
 
 "&" è un placeholder che verrà rimpiazzato a runtime dal nome della home richiesta.

@@ -94,8 +94,8 @@ Questo modulo astrae i dettagli implementativi del meccanismo di autenticazione 
 
 Il meccanismo che utilizza è [www-authenticate:Negotiate](https://www.ietf.org/rfc/rfc4559.txt), ne dovremo quindi tenere
 conto quando faremo i nostri test con curl.
-Questo modulo consente comunque [www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617) come meccanismo di fallback, nel caso di kerberos
-proverà ad ottenere un TGT loggandosi come kerberos principal utilizzando username e password forniti tramite http request
+Questo modulo consente comunque [www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617) come meccanismo di fallback. Nel caso di kerberos
+proverà ad ottenere un TGT loggandosi come kerberos principal utilizzando username e password forniti tramite http request.
 
 
 Installiamo i pacchetti necessari

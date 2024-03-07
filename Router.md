@@ -99,7 +99,7 @@ ip route add 192.168.33.0/24 via $LAS_ROUTER_BRIDGED_IP
 
 ## Configurazione DNS
 
-Anche se non strettamente necessario forniremo le informazioni delle zone tramite view. 
+Forniremo le informazioni delle zone tramite view. 
 Le view consentono di mostrare le informazioni delle zone in base alla natura del DNS client. Questo in pratica mi consente
 di esportare il nome "router.mycompany.lan" come:
 1) 192.168.1.1 ai client della subnet 192.168.1.0/24

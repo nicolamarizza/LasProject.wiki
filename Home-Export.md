@@ -24,6 +24,7 @@
 ![alt text](screenshots/homes/vm_creation/07_guided_storage_configuration.png)
 
 ## Partizionamento
+
 Supponiamo di voler accomodare almeno 10 home per dipartimento, ciascuna da 25GB massimo.
 Questo porta lo spazio minimo richiesto per le home ad un totale di 500GB.
 
@@ -113,7 +114,7 @@ Modifichiamo `/etc/fstab` in modo da abilitare il sistema di quota
 
 ![alt text](screenshots/homes/quota/fstab.png)
 
-Rimontiamo il filesystem
+Rimontiamo i filesystem
 ```bash
 mount -o remount /homes/sales
 mount -o remount /homes/customercare
@@ -139,4 +140,4 @@ quotaon -v /homes/sales
 quotaon -v /homes/customercare
 ```
 
-Le quote per i dipendenti verranno settate tramite script dall'amministratore del kdc
+Le quote per i dipendenti verranno settate tramite [script](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/addprinc/addprinc_home.sh) dall'amministratore del kdc

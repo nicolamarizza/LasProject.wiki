@@ -13,7 +13,7 @@ Nelle prossime sezioni vediamo le entry point per ciascuna di queste directory, 
 
 ## [wsinit.sh](https://github.com/nicolamarizza/LasProject/tree/main/kdc1.mycompany.lan/root/utilities/wsinit/wsinit.sh)
 
-Questo script viene eseguito per inizializzare di una workstation.
+Questo script viene eseguito per inizializzare una workstation.
 Quando viene installata una nuova workstation, l'unica configurazione in loco necessaria è l'installazione
 di ssh e la copiatura della chiave pubblica dell'amministratore in `/root/.ssh/authorized_keys`. Tutto il resto viene gestito qui.
 
@@ -28,19 +28,19 @@ Questo script si occupa della creazione dell'account di un impiegato.
 
 Nello specifico si occupa di:
 1) Creare il kerberos principal
-2) Aggiungerlo al gruppo LDAP relativo al suo dipartimento
+2) Aggiungerlo all'organizational unit e al gruppo LDAP relativo al suo dipartimento
 3) Creare l'utente e il suo gruppo (dipartimento) localmente, l'unico scopo di questo step è quello di generare UID e GID unici all'interno dell'intera LAN
 4) Creare tramite ssh la sua home all'interno di homes.mycompany.lan
 5) Creare l'utente all'interno di una delle workstation, utilizzando UID e GID generati al passo **3**
 
 Lo script [`addprinc_ws.sh`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/addprinc/addprinc_ws.sh) si occupa di creare l'utente (ed eventualmente il gruppo) presso la workstation.
 
-Infine lo script [`addprinc_home.sh`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/addprinc/addprinc_home.sh) si occupa di creare la home directory in homes.mycompany.lan, settare
+Lo script [`addprinc_home.sh`](https://github.com/nicolamarizza/LasProject/blob/main/kdc1.mycompany.lan/root/utilities/addprinc/addprinc_home.sh) si occupa di creare la home directory in homes.mycompany.lan, settare
 i permessi corretti e la quota.
 
 ### Quota
 
-Abbiamo stabilito una hard-quota di 25GB per utente.
+Durante il [partizionamento](https://github.com/nicolamarizza/LasProject/wiki/Home-Export#Partizionamento) abbiamo stabilito una hard-quota di 25GB per utente.
 Per impostare la quota giusta sui blocchi dobbiamo sapere la dimensione del blocco.
 Spostiamoci su homes.mycompany.lan
 

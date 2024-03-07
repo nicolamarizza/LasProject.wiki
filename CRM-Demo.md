@@ -4,7 +4,7 @@ Per ogni client effettuo
 1) una richiesta ad /anon senza autentcazione
 2) una richiesta a /common, /sales e /customercare con --negotiate
 
-Come desiderato, bob non ha autorizzazione ad accedere a /sales e alice non ha autorizzazione ad accedere a /customercare
+Come desiderato, bob non non è autorizzato ad accedere a /sales e alice non non è autorizzata ad accedere a /customercare
 
 ![alt text](screenshots/demo/crm/requests.png)
 

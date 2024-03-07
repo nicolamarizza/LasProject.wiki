@@ -6,12 +6,12 @@ In questo progetto andremo a configurare la rete privata di una piccola azienda.
 La nostra azienda (mycompany) è composta da due dipartimenti: il dipartimento vendite e il dipartimento customercare.
 I servizi principali che dovremo implementare per questa azienda sono 3:
 1) Autenticazione centralizzata con Kerberos
-2) Autorizzazione department-based ad un ipotetico webserver CRM (Customer Relationship Management) condiviso
+2) Autenticazione ed autorizzazione department-based ad un ipotetico webserver CRM (Customer Relationship Management) condiviso
 3) Export delle home centralizzato
 
-Naturalmente dovranno anche essere implementati servizi ausiliari quali DNS, NTP, DHCP, firewall con iptables
+Naturalmente dovranno anche essere implementati servizi ausiliari quali DNS, NTP, DHCP, firewall.
 
-La topologia di rete aziendale è a stella, al centro della quale vi è il router centrale che agisce da gateway verso la WAN.
+La topologia della rete aziendale è a stella, al centro della quale vi è il router centrale che agisce da gateway verso la WAN.
 Ci sono tre sottoreti principali
 1) 192.168.1.0/24: comprende tutti quei server che forniscono servizi globalmente all'interno dell'intera LAN
 2) 192.168.2.0/24: sottorete del dipartimento vendite
