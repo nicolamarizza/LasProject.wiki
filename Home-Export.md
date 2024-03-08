@@ -68,7 +68,7 @@ ridimensioniamo i dipartimenti a 10 home ciascuno e lasciamo lo spazio rimanente
 
 ![alt text](screenshots/homes/vm_creation/09_storage_configuration_continue.png)
 
-![alt text](screenshots/generic_vm_installation/10_username_password.png)
+![alt text](screenshots/homes/vm_creation/10_username_password.png)
 
 ![alt text](screenshots/generic_vm_installation/11_skip_ubuntu_pro.png)
 

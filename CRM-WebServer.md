@@ -51,7 +51,7 @@ Alloco lo spazio rimanente a root
 
 ![alt text](screenshots/crm/vm_creation/09_storage_configuration_continue.png)
 
-![alt text](screenshots/generic_vm_installation/10_username_password.png)
+![alt text](screenshots/crm/vm_creation/10_username_password.png)
 
 ![alt text](screenshots/generic_vm_installation/11_skip_ubuntu_pro.png)
 

@@ -41,7 +41,7 @@ se non un minimo di accortezza per i file di log:
 
 ![alt text](screenshots/router/vm_creation/09_storage_configuration_continue.png)
 
-![alt text](screenshots/generic_vm_installation/10_username_password.png)
+![alt text](screenshots/router/vm_creation/10_username_password.png)
 
 ![alt text](screenshots/generic_vm_installation/11_skip_ubuntu_pro.png)
 

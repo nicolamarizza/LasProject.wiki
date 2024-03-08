@@ -43,7 +43,7 @@ Le home sono fornite dal servizio di home export, quindi non è necessaria una p
 
 ![alt text](screenshots/client/vm_creation/09_storage_configuration_continue.png)
 
-![alt text](screenshots/generic_vm_installation/10_username_password.png)
+![alt text](screenshots/client/vm_creation/10_username_password.png)
 
 ![alt text](screenshots/generic_vm_installation/11_skip_ubuntu_pro.png)
 
