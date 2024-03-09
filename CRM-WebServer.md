@@ -132,13 +132,12 @@ chown www-data:www-data /etc/apache2/http.keytab
 
 # Autorizzazione LDAP
 
-
 Il processo di autorizzazione verrà gestito dal modulo [mod_authnz_ldap](https://httpd.apache.org/docs/2.4/mod/mod_authnz_ldap.html).
 
 Questo modulo prevede due fasi: la fase di autenticazione e la fase di autorizzazione.
 Durante la fase di autenticazione di default si serve del meccanismo [www-authenticate:Basic](https://datatracker.ietf.org/doc/html/rfc7617) per cercare all'interno del DIT l'utente con l'username ottenuto dalla richiesta http, e prova a loggarsi usando la password fornita. Dopo di che passa alla fase di autorizzazione, effettuando un'ulteriore ricerca.
 
-Noi vogliamo bypassare la parte di autorizzazione, in quanto nel nostro caso è appunto gestita da **mod_auth_gssapi**, pertanto faremo in modo che **mod_authnz_ldap** si logghi sempre con un account LDAP dedicato al webserver.
+Noi vogliamo bypassare la fase di autenticazione, in quanto nel nostro caso è appunto gestita da **mod_auth_gssapi**, pertanto faremo in modo che **mod_authnz_ldap** si logghi sempre con un account LDAP dedicato al webserver.
 
 Spostiamoci quindi nuovamente sul server kdc1.mycompany.lan e creiamo l'utente LDAP per il webserver.
 
